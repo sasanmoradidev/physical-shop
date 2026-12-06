@@ -109,7 +109,7 @@ export function ShippingManager({ initialMethods }: Props) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-      <Card className="border-zinc-100 shadow-sm rounded-2xl bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg bg-white">
         <CardHeader className="border-b border-zinc-50 bg-zinc-50/20 pb-4">
           <CardTitle className="text-sm font-extrabold text-zinc-800">
             {isEditMode ? "ویرایش روش ارسال" : "افزودن روش ارسال جدید"}
@@ -215,7 +215,7 @@ export function ShippingManager({ initialMethods }: Props) {
               return (
                 <Card
                   key={method.id}
-                  className={`border p-5 rounded-2xl transition duration-200 ${
+                  className={`border p-5 rounded-lg transition duration-200 ${
                     isSelectedForEdit
                       ? "border-blue-500 bg-blue-50/10 ring-1 ring-blue-500 shadow-inner"
                       : "border-zinc-100 bg-white shadow-sm"

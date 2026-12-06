@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ProductCard } from "@/theme/product/ProductCard";
-import { ProductFilters } from "@/components/product/product-filters";
+import { ProductSortBar } from "@/components/product/product-sort-bar";
 import { ProductPagination } from "@/components/product/product-pagination";
 import { getSiteConfig } from "@/lib/site-config";
 import { Metadata } from "next";
@@ -84,9 +84,6 @@ export default async function ProductsPage({ searchParams }: Props) {
       : {}),
   };
 
-  const totalProducts = await prisma.product.count({ where });
-  const totalPages = Math.ceil(totalProducts / PAGE_SIZE);
-
   const orderBy =
     sort === "price_asc"
       ? { price: "asc" as const }
@@ -94,7 +91,8 @@ export default async function ProductsPage({ searchParams }: Props) {
         ? { price: "desc" as const }
         : { createdAt: "desc" as const };
 
-  const [products, categories] = await Promise.all([
+  const [totalProducts, products] = await Promise.all([
+    prisma.product.count({ where }),
     prisma.product.findMany({
       where,
       include: {
@@ -105,23 +103,21 @@ export default async function ProductsPage({ searchParams }: Props) {
       skip: (currentPage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
-    prisma.category.findMany({
-      orderBy: { name: "asc" },
-    }),
   ]);
+
+  const totalPages = Math.ceil(totalProducts / PAGE_SIZE);
 
   return (
     <div className="container mx-auto py-10 px-4 space-y-8 animate-fade-in">
       <h1 className="text-3xl font-bold text-zinc-900 tracking-tight">محصولات</h1>
 
-      <ProductFilters
-        categories={categories}
+      <ProductSortBar
         searchParams={{ q, category, sort }}
-        actionUrl="/products"
+        baseUrl="/products"
       />
 
       {products.length === 0 ? (
-        <div className="border border-dashed border-zinc-200 rounded-2xl p-12 text-center text-xs text-zinc-400">
+        <div className="border border-dashed border-zinc-200 rounded-lg p-12 text-center text-xs text-zinc-400">
           هیچ محصولی مطابق با فیلترهای انتخابی یافت نشد.
         </div>
       ) : (

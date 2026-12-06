@@ -249,7 +249,7 @@ export default function CheckoutPage() {
                 return (
                   <label
                     key={address.id}
-                    className={`flex items-start gap-4 p-5 border rounded-2xl cursor-pointer transition-all duration-200 ${
+                    className={`flex items-start gap-4 p-5 border rounded-lg cursor-pointer transition-all duration-200 ${
                       isSelected
                         ? "border-blue-600 bg-blue-50/20 ring-1 ring-blue-600"
                         : "border-zinc-200 hover:border-zinc-300 bg-white"
@@ -295,7 +295,7 @@ export default function CheckoutPage() {
             </h2>
 
             {shippingMethods.length === 0 ? (
-              <div className="p-5 border border-dashed rounded-2xl text-xs text-zinc-400 text-center">
+              <div className="p-5 border border-dashed rounded-lg text-xs text-zinc-400 text-center">
                 در حال حاضر هیچ شیوه ارسالی تعریف نشده است.
               </div>
             ) : (
@@ -306,7 +306,7 @@ export default function CheckoutPage() {
                   return (
                     <label
                       key={method.id}
-                      className={`flex items-start gap-4 p-5 border rounded-2xl cursor-pointer transition-all duration-200 ${
+                      className={`flex items-start gap-4 p-5 border rounded-lg cursor-pointer transition-all duration-200 ${
                         isSelected
                           ? "border-blue-600 bg-blue-50/20 ring-1 ring-blue-600"
                           : "border-zinc-200 hover:border-zinc-300 bg-white"
@@ -348,7 +348,7 @@ export default function CheckoutPage() {
             </h2>
 
             {paymentMethods.length === 0 ? (
-              <div className="p-5 border border-dashed rounded-2xl text-xs text-zinc-400 text-center bg-zinc-50/20">
+              <div className="p-5 border border-dashed rounded-lg text-xs text-zinc-400 text-center bg-zinc-50/20">
                 در حال حاضر هیچ روش پرداختی تعریف نشده است.
               </div>
             ) : (
@@ -358,7 +358,7 @@ export default function CheckoutPage() {
                   return (
                     <label
                       key={method.id}
-                      className={`flex items-start gap-4 p-5 border rounded-2xl cursor-pointer transition-all duration-200 ${
+                      className={`flex items-start gap-4 p-5 border rounded-lg cursor-pointer transition-all duration-200 ${
                         isSelected
                           ? "border-blue-600 bg-blue-50/20 ring-1 ring-blue-600"
                           : "border-zinc-200 hover:border-zinc-300 bg-white"
@@ -392,7 +392,7 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        <div className="bg-zinc-50 border border-zinc-100 p-6 rounded-2xl lg:sticky lg:top-6 space-y-6">
+        <div className="bg-zinc-50 border border-zinc-100 p-6 rounded-lg lg:sticky lg:top-6 space-y-6">
           <h2 className="text-xl font-bold text-zinc-800 border-b border-zinc-200/60 pb-4">
             فاکتور نهایی
           </h2>

@@ -43,7 +43,7 @@ export default async function NewAddressPage({ searchParams }: Props) {
         </Button>
       </div>
 
-      <div className="bg-white border border-zinc-100 rounded-3xl shadow-sm p-6 sm:p-8">
+      <div className="bg-white border border-zinc-100 rounded-lg shadow-sm p-6 sm:p-8">
         
         {/* سربرگ فرم */}
         <div className="flex items-center gap-3 mb-8 pb-5 border-b border-zinc-100">

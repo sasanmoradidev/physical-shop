@@ -22,7 +22,7 @@ export default async function AdminSettingsPage() {
   return (
     <div className="container max-w-4xl mx-auto py-8 px-4 space-y-6 animate-fade-in">
       <div className="flex items-center gap-3.5 pb-6 border-b border-zinc-100">
-        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
           <Settings className="h-6 w-6" />
         </div>
         <div>
@@ -34,7 +34,7 @@ export default async function AdminSettingsPage() {
       </div>
 
       {/* بخش احراز هویت OTP */}
-      <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardHeader className="border-b border-zinc-100 bg-zinc-50/10 pb-4">
           <CardTitle className="text-sm font-bold text-zinc-800 flex items-center gap-2">
             <ShieldCheck className="h-4.5 w-4.5 text-blue-600" />

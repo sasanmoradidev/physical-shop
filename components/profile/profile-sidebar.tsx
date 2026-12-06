@@ -39,7 +39,7 @@ export function ProfileSidebar() {
   const userInitials = user?.name ? user.name.charAt(0).toUpperCase() : "U";
 
   return (
-    <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+    <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
       <CardContent className="p-6 space-y-6">
         {/* اطلاعات بالای سایدبار (کاربر لاگین شده) */}
         <div className="flex items-center gap-3 pb-6 border-b border-zinc-100">

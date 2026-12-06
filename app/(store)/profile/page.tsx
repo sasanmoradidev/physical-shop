@@ -23,7 +23,7 @@ export default async function ProfilePage() {
       </div>
 
       {/* کارت نمایش فیلدهای حساب کاربری */}
-      <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardHeader className="border-b border-zinc-50 bg-zinc-50/10 pb-4">
           <CardTitle className="text-sm font-bold text-zinc-800 flex items-center gap-2">
             <User className="h-4.5 w-4.5 text-blue-600" />

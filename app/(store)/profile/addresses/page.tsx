@@ -62,7 +62,7 @@ export default async function AddressesPage() {
           {addresses.map((address) => (
             <Card
               key={address.id}
-              className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition duration-200 bg-white flex flex-col justify-between"
+              className="border-zinc-100 shadow-sm rounded-lg overflow-hidden hover:shadow-md transition duration-200 bg-white flex flex-col justify-between"
             >
               <div>
                 <CardHeader className="border-b border-zinc-50 bg-zinc-50/20 pb-4">

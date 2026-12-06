@@ -205,13 +205,13 @@ export function Footer({ config }: { config: SiteConfig }) {
               مجوزهای قانونی
             </h3>
             <div className="flex items-center gap-3">
-              <div className="w-24 h-24 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs flex flex-col items-center justify-center gap-1.5 select-none hover:border-zinc-300 transition">
+              <div className="w-24 h-24 rounded-lg bg-white border border-zinc-200/80 shadow-2xs flex flex-col items-center justify-center gap-1.5 select-none hover:border-zinc-300 transition">
                 <BadgeCheck className="h-7 w-7 text-brand/80" />
                 <span className="text-[10px] font-bold text-zinc-700">اینماد</span>
                 <span className="text-[8px] font-mono text-zinc-400">E-Namad</span>
               </div>
 
-              <div className="w-24 h-24 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs flex flex-col items-center justify-center gap-1.5 select-none hover:border-zinc-300 transition">
+              <div className="w-24 h-24 rounded-lg bg-white border border-zinc-200/80 shadow-2xs flex flex-col items-center justify-center gap-1.5 select-none hover:border-zinc-300 transition">
                 <ShieldCheck className="h-7 w-7 text-emerald-600/80" />
                 <span className="text-[10px] font-bold text-zinc-700">ساماندهی</span>
                 <span className="text-[8px] font-mono text-zinc-400">Samandehi</span>

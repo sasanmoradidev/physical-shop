@@ -91,7 +91,7 @@ export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
       </div>
 
       {/* کادر فاکتور داینامیک قیمت با محاسبات تخفیف */}
-      <div className="bg-zinc-50 border border-zinc-100/60 p-4 rounded-2xl flex flex-col space-y-2">
+      <div className="bg-zinc-50 border border-zinc-100/60 p-4 rounded-lg flex flex-col space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs text-zinc-400 font-semibold">قیمت کالا:</span>
           {hasDiscount && (

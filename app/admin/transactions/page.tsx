@@ -27,7 +27,7 @@ export default async function AdminTransactionsPage() {
   return (
     <div className="container mx-auto py-8 px-4 space-y-8 animate-fade-in">
       <div className="flex items-center gap-3.5 pb-6 border-b border-zinc-100">
-        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
           <CreditCard className="h-6 w-6" />
         </div>
         <div>
@@ -52,7 +52,7 @@ export default async function AdminTransactionsPage() {
             return (
               <Card
                 key={order.id}
-                className="border-zinc-100 shadow-sm rounded-2xl p-5 bg-white hover:shadow-md transition duration-200"
+                className="border-zinc-100 shadow-sm rounded-lg p-5 bg-white hover:shadow-md transition duration-200"
               >
                 <CardContent className="p-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                   <div className="space-y-3 flex-1">

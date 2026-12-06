@@ -51,7 +51,7 @@ export default async function AboutPage() {
       <div className="pt-4">
         <Link
           href="/about/privacy"
-          className="group flex items-center justify-between gap-4 p-5 rounded-2xl bg-zinc-50 hover:bg-brand-soft/60 border border-zinc-200/70 hover:border-brand/30 transition"
+          className="group flex items-center justify-between gap-4 p-5 rounded-lg bg-zinc-50 hover:bg-brand-soft/60 border border-zinc-200/70 hover:border-brand/30 transition"
         >
           <div className="flex items-center gap-3.5">
             <div className="p-2.5 rounded-xl bg-white border border-zinc-200/80 text-brand shadow-2xs">

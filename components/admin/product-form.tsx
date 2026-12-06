@@ -153,7 +153,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl shadow border p-8 space-y-8 animate-fade-in"
+      className="bg-white rounded-lg shadow border p-8 space-y-8 animate-fade-in"
     >
       <section>
         <h2 className="text-lg font-semibold mb-4 text-gray-800">اطلاعات محصول</h2>
@@ -378,7 +378,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
         </div>
 
         {variants.length === 0 ? (
-          <div className="border border-dashed border-zinc-200 rounded-2xl p-6 text-center text-xs text-zinc-400 bg-zinc-50/50">
+          <div className="border border-dashed border-zinc-200 rounded-lg p-6 text-center text-xs text-zinc-400 bg-zinc-50/50">
             این محصول در حال حاضر ساده است. برای اضافه کردن رنگ یا سایز، روی «افزودن تنوع جدید» کلیک کنید.
           </div>
         ) : (
@@ -386,7 +386,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
             {variants.map((variant, index) => (
               <div
                 key={variant.id || index}
-                className="flex flex-col sm:flex-row gap-3 items-end bg-zinc-50 border border-zinc-200 p-4 rounded-2xl animate-fade-in"
+                className="flex flex-col sm:flex-row gap-3 items-end bg-zinc-50 border border-zinc-200 p-4 rounded-lg animate-fade-in"
               >
                 <div className="flex-1 w-full">
                   <label className="block text-[10px] font-bold text-zinc-500 mb-1">عنوان (مثال: رنگ مشکی)</label>

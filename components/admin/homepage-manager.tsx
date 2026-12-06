@@ -104,7 +104,7 @@ export function HomepageManager({
     <div className="space-y-6 animate-fade-in">
       {/* تب‌ها و دکمه ذخیره بالا */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2 bg-zinc-100/80 p-1.5 rounded-2xl w-fit">
+        <div className="flex flex-wrap gap-2 bg-zinc-100/80 p-1.5 rounded-lg w-fit">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -148,7 +148,7 @@ export function HomepageManager({
 
       {/* تب ۱: اسلایدر اصلی (دسکتاپ 1920x860 + موبایل 800x1000) */}
       {activeTab === "hero" && (
-        <Card className="border-zinc-100 shadow-sm rounded-2xl bg-white">
+        <Card className="border-zinc-100 shadow-sm rounded-lg bg-white">
           <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4 flex flex-row items-center justify-between">
             <CardTitle className="text-sm font-bold text-zinc-800">
               اسلایدهای بالای صفحه اصلی ({config.heroSlides.length.toLocaleString("fa-IR")} اسلاید)
@@ -179,7 +179,7 @@ export function HomepageManager({
           </CardHeader>
           <CardContent className="p-6 space-y-5">
             {config.heroSlides.length === 0 ? (
-              <div className="border border-dashed border-zinc-200 rounded-2xl p-10 text-center text-xs text-zinc-400">
+              <div className="border border-dashed border-zinc-200 rounded-lg p-10 text-center text-xs text-zinc-400">
                 هیچ اسلایدی وجود ندارد. روی «افزودن اسلاید جدید» کلیک کنید.
               </div>
             ) : (
@@ -192,7 +192,7 @@ export function HomepageManager({
                 return (
                   <div
                     key={slide.id}
-                    className="p-4 sm:p-5 rounded-2xl border border-zinc-200 bg-zinc-50/40 space-y-4"
+                    className="p-4 sm:p-5 rounded-lg border border-zinc-200 bg-zinc-50/40 space-y-4"
                   >
                     {/* ردیف تصاویر: دسکتاپ + موبایل */}
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
@@ -410,7 +410,7 @@ export function HomepageManager({
           ).map((section) => (
             <Card
               key={section.listKey}
-              className="border-zinc-100 shadow-sm rounded-2xl bg-white"
+              className="border-zinc-100 shadow-sm rounded-lg bg-white"
             >
               <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4 flex flex-row items-center justify-between">
                 <CardTitle className="text-sm font-bold text-zinc-800">
@@ -439,7 +439,7 @@ export function HomepageManager({
                   return (
                     <div
                       key={item.id}
-                      className="p-4 rounded-2xl border border-zinc-200 bg-zinc-50/40 space-y-3"
+                      className="p-4 rounded-lg border border-zinc-200 bg-zinc-50/40 space-y-3"
                     >
                       <div className="relative w-full h-28 rounded-xl border border-zinc-200 bg-white overflow-hidden flex items-center justify-center">
                         {item.image ? (
@@ -504,7 +504,7 @@ export function HomepageManager({
 
       {/* تب ۳: بخش جشنواره و تخفیف‌ها */}
       {activeTab === "offer" && (
-        <Card className="border-zinc-100 shadow-sm rounded-2xl bg-white">
+        <Card className="border-zinc-100 shadow-sm rounded-lg bg-white">
           <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4 flex flex-row items-center justify-between">
             <CardTitle className="text-sm font-bold text-zinc-800">
               تنظیمات بنر بخش تخفیف‌های ویژه
@@ -526,7 +526,7 @@ export function HomepageManager({
           </CardHeader>
           <CardContent className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5 space-y-3">
-              <div className="relative w-full h-56 rounded-2xl border border-zinc-200 bg-zinc-50 overflow-hidden flex items-center justify-center">
+              <div className="relative w-full h-56 rounded-lg border border-zinc-200 bg-zinc-50 overflow-hidden flex items-center justify-center">
                 {config.offerSection.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -666,7 +666,7 @@ export function HomepageManager({
       {/* تب ۴: بنر تمام‌عرض پایین و تنظیم نمایش جدیدترین‌ها */}
       {activeTab === "light" && (
         <div className="space-y-6">
-          <Card className="border-zinc-100 shadow-sm rounded-2xl bg-white">
+          <Card className="border-zinc-100 shadow-sm rounded-lg bg-white">
             <CardContent className="p-6 flex items-center justify-between">
               <div>
                 <span className="text-sm font-bold text-zinc-800 block">
@@ -687,7 +687,7 @@ export function HomepageManager({
             </CardContent>
           </Card>
 
-          <Card className="border-zinc-100 shadow-sm rounded-2xl bg-white">
+          <Card className="border-zinc-100 shadow-sm rounded-lg bg-white">
             <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4 flex flex-row items-center justify-between">
               <CardTitle className="text-sm font-bold text-zinc-800">
                 بنر تمام‌عرض پایین صفحه (دسکتاپ و موبایل)

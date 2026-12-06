@@ -5,6 +5,15 @@ import { verifyToken } from "@/lib/auth";
 import { hasPermission } from "@/lib/rbac";
 import { OrderStatus } from "@prisma/client";
 
+function hasStockDeducted(
+  paymentCode: string | null | undefined,
+  status: OrderStatus
+): boolean {
+  if (status === "CANCELLED") return false;
+  if (paymentCode === "ONLINE" && status === "PENDING") return false;
+  return true;
+}
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -38,7 +47,10 @@ export async function PATCH(
     const updatedOrder = await prisma.$transaction(async (tx) => {
       const existingOrder = await tx.order.findUnique({
         where: { id },
-        include: { items: true },
+        include: {
+          items: true,
+          paymentMethod: { select: { code: true } },
+        },
       });
 
       if (!existingOrder) {
@@ -49,8 +61,12 @@ export async function PATCH(
         return existingOrder;
       }
 
-      // لغو سفارش -> بازگشت موجودی به انبار
-      if (existingOrder.status !== "CANCELLED" && newStatus === "CANCELLED") {
+      const paymentCode = existingOrder.paymentMethod?.code;
+      const hadDeducted = hasStockDeducted(paymentCode, existingOrder.status);
+      const willDeduct = hasStockDeducted(paymentCode, newStatus);
+
+      // قبلاً کسر شده بود ولی در وضعیت جدید نباید کسر باشد -> بازگشت به انبار
+      if (hadDeducted && !willDeduct) {
         for (const item of existingOrder.items) {
           if (item.variantId) {
             await tx.productVariant.updateMany({
@@ -65,8 +81,8 @@ export async function PATCH(
         }
       }
 
-      // فعال‌سازی مجدد سفارش لغوشده -> کسر مجدد موجودی
-      if (existingOrder.status === "CANCELLED" && newStatus !== "CANCELLED") {
+      // قبلاً کسر نشده بود ولی در وضعیت جدید باید کسر شود -> بررسی و کسر از انبار
+      if (!hadDeducted && willDeduct) {
         for (const item of existingOrder.items) {
           if (item.variantId) {
             const vRes = await tx.productVariant.updateMany({
@@ -74,7 +90,7 @@ export async function PATCH(
               data: { stock: { decrement: item.quantity } },
             });
             if (vRes.count === 0) {
-              throw new Error("موجودی انبار برای فعال‌سازی مجدد این سفارش کافی نیست.");
+              throw new Error("موجودی انبار برای تغییر وضعیت این سفارش کافی نیست.");
             }
           }
           const pRes = await tx.product.updateMany({
@@ -82,7 +98,7 @@ export async function PATCH(
             data: { stock: { decrement: item.quantity } },
           });
           if (pRes.count === 0) {
-            throw new Error("موجودی انبار برای فعال‌سازی مجدد این سفارش کافی نیست.");
+            throw new Error("موجودی انبار برای تغییر وضعیت این سفارش کافی نیست.");
           }
         }
       }

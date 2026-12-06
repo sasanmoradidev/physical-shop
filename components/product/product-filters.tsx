@@ -23,7 +23,7 @@ export function ProductFilters({ categories, searchParams, actionUrl }: Props) {
   return (
     <form
       action={actionUrl}
-      className="bg-white border border-zinc-100 p-4 rounded-2xl shadow-sm space-y-4 md:space-y-0 md:flex md:items-center md:gap-3"
+      className="bg-white border border-zinc-100 p-4 rounded-lg shadow-sm space-y-4 md:space-y-0 md:flex md:items-center md:gap-3"
     >
       {/* باکس جستجوی متنی */}
       <div className="relative flex-1">

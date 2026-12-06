@@ -78,7 +78,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
     <div className="container mx-auto py-8 px-4 space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-100">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
             <ShoppingBag className="h-6 w-6" />
           </div>
           <div>
@@ -124,7 +124,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
             return (
               <Card
                 key={product.id}
-                className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition duration-200 flex flex-col justify-between bg-white"
+                className="border-zinc-100 shadow-sm rounded-lg overflow-hidden hover:shadow-md transition duration-200 flex flex-col justify-between bg-white"
               >
                 <div>
                   <div className="relative aspect-square bg-zinc-50 border-b border-zinc-50 flex items-center justify-center overflow-hidden">

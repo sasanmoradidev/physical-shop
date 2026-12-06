@@ -152,9 +152,9 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-md bg-white border border-zinc-100 rounded-3xl shadow-sm p-6 sm:p-8 space-y-6">
+    <div className="w-full max-w-md bg-white border border-zinc-100 rounded-lg shadow-sm p-6 sm:p-8 space-y-6">
       <div className="text-center space-y-2">
-        <div className="mx-auto w-12 h-12 bg-brand-soft text-brand rounded-2xl flex items-center justify-center mb-4">
+        <div className="mx-auto w-12 h-12 bg-brand-soft text-brand rounded-lg flex items-center justify-center mb-4">
           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
@@ -327,7 +327,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <Suspense fallback={
-        <div className="w-full max-w-md bg-white border border-zinc-100 rounded-3xl shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center space-y-4">
+        <div className="w-full max-w-md bg-white border border-zinc-100 rounded-lg shadow-sm p-6 sm:p-8 flex flex-col items-center justify-center space-y-4">
           <div className="animate-spin h-8 w-8 text-brand rounded-full border-4 border-zinc-200 border-t-brand" />
           <p className="text-zinc-500 text-sm">در حال بارگذاری...</p>
         </div>

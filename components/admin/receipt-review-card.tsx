@@ -62,7 +62,7 @@ export function ReceiptReviewCard({
   }
 
   return (
-    <Card className="border-indigo-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+    <Card className="border-indigo-100 shadow-sm rounded-lg overflow-hidden bg-white">
       <CardHeader className="border-b border-indigo-50 bg-indigo-50/40 pb-4">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-base font-bold text-indigo-950 flex items-center gap-2">
@@ -88,7 +88,7 @@ export function ReceiptReviewCard({
             href={receiptImage}
             target="_blank"
             rel="noopener noreferrer"
-            className="block rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-50 p-2 hover:opacity-95 transition"
+            className="block rounded-lg overflow-hidden border border-zinc-200 bg-zinc-50 p-2 hover:opacity-95 transition"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

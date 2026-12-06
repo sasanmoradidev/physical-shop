@@ -137,7 +137,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
 
   if (submitted) {
     return (
-      <Card className="border-zinc-100 shadow-md rounded-3xl overflow-hidden bg-white text-center max-w-lg mx-auto animate-fade-in">
+      <Card className="border-zinc-100 shadow-md rounded-lg overflow-hidden bg-white text-center max-w-lg mx-auto animate-fade-in">
         <CardContent className="p-8 sm:p-10 flex flex-col items-center space-y-6">
           <div className="h-20 w-20 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shadow-inner">
             <CheckCircle2 className="h-10 w-10" />
@@ -150,7 +150,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
             </p>
           </div>
 
-          <div className="w-full bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex items-center justify-between text-xs">
+          <div className="w-full bg-zinc-50 border border-zinc-100 p-4 rounded-lg flex items-center justify-between text-xs">
             <span className="text-zinc-400">کد سفارش:</span>
             <span className="font-mono font-bold text-zinc-800 uppercase">
               {order.id.slice(-8)}
@@ -188,7 +188,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
       {/* سربرگ درگاه کارت به کارت */}
       <div className="text-center space-y-2">
-        <div className="mx-auto w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center border border-blue-100 shadow-sm">
+        <div className="mx-auto w-14 h-14 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center border border-blue-100 shadow-sm">
           <CreditCard className="h-7 w-7" />
         </div>
         <h1 className="text-2xl font-extrabold text-zinc-900">پرداخت کارت به کارت</h1>
@@ -198,7 +198,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
       </div>
 
       {order.status === "AWAITING_VERIFICATION" && (
-        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs flex items-start gap-2.5">
+        <div className="p-4 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs flex items-start gap-2.5">
           <Clock className="h-4 w-4 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             شما قبلاً رسید این سفارش را ارسال کرده‌اید و در حال بررسی است. در صورت نیاز می‌توانید اطلاعات یا تصویر رسید را در فرم زیر اصلاح و مجدداً ارسال کنید.
@@ -207,7 +207,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
       )}
 
       {/* باکس مبلغ و شماره کارت مقصد */}
-      <Card className="border-zinc-100 shadow-sm rounded-3xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardContent className="p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-zinc-100">
             <div>
@@ -233,7 +233,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
 
           {/* نمای کارت بانکی مقصد */}
           {cardInfo?.cardNumber ? (
-            <div className="rounded-2xl bg-gradient-to-l from-slate-900 to-slate-800 text-white p-5 sm:p-6 space-y-5 shadow-md">
+            <div className="rounded-lg bg-gradient-to-l from-slate-900 to-slate-800 text-white p-5 sm:p-6 space-y-5 shadow-md">
               <div className="flex items-center justify-between text-xs text-slate-300">
                 <span className="font-bold">{cardInfo.bankName || "کارت بانکی مقصد"}</span>
                 <CreditCard className="h-5 w-5 text-slate-400" />
@@ -274,7 +274,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
               )}
             </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-100 text-amber-800 text-xs leading-relaxed">
+            <div className="p-4 rounded-lg bg-amber-50 border border-amber-100 text-amber-800 text-xs leading-relaxed">
               {cardInfo?.description ||
                 "شماره کارت مقصد هنوز در تنظیمات روش پرداخت ثبت نشده است. لطفاً با پشتیبانی تماس بگیرید."}
             </div>
@@ -289,7 +289,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
       </Card>
 
       {/* فرم ارسال رسید (آپلود عکس و/یا ورود دستی اطلاعات) */}
-      <Card className="border-zinc-100 shadow-sm rounded-3xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardContent className="p-6">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1">
@@ -306,7 +306,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
               </label>
 
               {previewUrl ? (
-                <div className="relative rounded-2xl border border-zinc-200 bg-zinc-50 p-3 flex flex-col items-center gap-3">
+                <div className="relative rounded-lg border border-zinc-200 bg-zinc-50 p-3 flex flex-col items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
@@ -335,8 +335,8 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
                   </div>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center gap-2.5 border-2 border-dashed border-zinc-200 hover:border-blue-400 hover:bg-blue-50/20 rounded-2xl p-8 cursor-pointer transition text-center">
-                  <div className="p-3 rounded-2xl bg-zinc-100 text-zinc-500">
+                <label className="flex flex-col items-center justify-center gap-2.5 border-2 border-dashed border-zinc-200 hover:border-blue-400 hover:bg-blue-50/20 rounded-lg p-8 cursor-pointer transition text-center">
+                  <div className="p-3 rounded-lg bg-zinc-100 text-zinc-500">
                     <FileImage className="h-6 w-6" />
                   </div>
                   <div className="space-y-1">

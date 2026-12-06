@@ -77,7 +77,7 @@ export function BrandManager({ initialBrands }: { initialBrands: Brand[] }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start animate-fade-in">
-      <Card className="border-zinc-100 shadow-sm rounded-2xl bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg bg-white">
         <CardHeader className="border-b border-zinc-50 bg-zinc-50/20 pb-4">
           <CardTitle className="text-sm font-extrabold text-zinc-800">
             {isEditMode ? "ویرایش برند" : "افزودن برند جدید"}

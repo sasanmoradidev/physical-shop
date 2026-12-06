@@ -172,7 +172,7 @@ export function Navbar({ config }: { config: SiteConfig }) {
 
             {showMegaMenu && categories.length > 0 && (
               <div className="absolute right-0 top-full pt-3 w-[720px] z-50 animate-fade-in">
-                <div className="bg-white border border-zinc-200 shadow-xl rounded-2xl overflow-hidden grid grid-cols-4 items-stretch min-h-[300px]">
+                <div className="bg-white border border-zinc-200 shadow-xl rounded-lg overflow-hidden grid grid-cols-4 items-stretch min-h-[300px]">
                   <div className="col-span-1 bg-zinc-50/80 border-l border-zinc-200 flex flex-col p-2 space-y-1">
                     {categories.map((parent) => {
                       const isParentActive = parent.id === activeParentId;

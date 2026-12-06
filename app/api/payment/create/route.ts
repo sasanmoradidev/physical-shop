@@ -33,7 +33,6 @@ export async function POST(req: Request) {
       },
       include: {
         paymentMethod: true,
-        items: true,
       },
     });
 
@@ -45,31 +44,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Order is not payable" }, { status: 400 });
     }
 
-    const TEN_MINUTES = 10 * 60 * 1000;
+    const FIFTEEN_MINUTES = 15 * 60 * 1000;
     const orderAge = Date.now() - new Date(order.createdAt).getTime();
 
-    if (orderAge > TEN_MINUTES) {
-      // لغو سفارش منقضی‌شده و بازگرداندن موجودی به انبار (به صورت Idempotent)
-      await prisma.$transaction(async (tx) => {
-        const cancelled = await tx.order.updateMany({
-          where: { id: order.id, status: "PENDING" },
-          data: { status: "CANCELLED" },
-        });
-
-        if (cancelled.count > 0) {
-          for (const item of order.items) {
-            if (item.variantId) {
-              await tx.productVariant.update({
-                where: { id: item.variantId },
-                data: { stock: { increment: item.quantity } },
-              });
-            }
-            await tx.product.update({
-              where: { id: item.productId },
-              data: { stock: { increment: item.quantity } },
-            });
-          }
-        }
+    if (orderAge > FIFTEEN_MINUTES) {
+      await prisma.order.updateMany({
+        where: { id: order.id, status: "PENDING" },
+        data: { status: "CANCELLED" },
       });
 
       return NextResponse.json(
@@ -88,7 +69,7 @@ export async function POST(req: Request) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           merchant_id: activeMerchantId,
-          amount: Number(order.totalPrice), // ⚠️ چک شود واحد پول درگاه تومان/ریال است
+          amount: Number(order.totalPrice), // ⚠️ موقع اتصال درگاه واقعی، واحد ریال/تومان چک شود
           callback_url: `${process.env.NEXT_PUBLIC_APP_URL}/payment/callback`,
           description: `Order ${order.id}`,
         }),

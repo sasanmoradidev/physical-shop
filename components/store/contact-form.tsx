@@ -47,7 +47,7 @@ export function ContactForm({ config }: { config: SiteConfig }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <div className="lg:col-span-7 space-y-6 flex flex-col justify-between">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex flex-col items-center text-center space-y-2">
+            <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-lg flex flex-col items-center text-center space-y-2">
               <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -57,7 +57,7 @@ export function ContactForm({ config }: { config: SiteConfig }) {
               <span className="text-sm font-semibold text-zinc-800" dir="ltr">{config.phoneDisplay}</span>
             </div>
 
-            <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex flex-col items-center text-center space-y-2">
+            <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-lg flex flex-col items-center text-center space-y-2">
               <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -67,7 +67,7 @@ export function ContactForm({ config }: { config: SiteConfig }) {
               <span className="text-sm font-semibold text-zinc-800 break-all">{config.email}</span>
             </div>
 
-            <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex flex-col items-center text-center space-y-2">
+            <div className="bg-zinc-50 border border-zinc-100 p-4 rounded-lg flex flex-col items-center text-center space-y-2">
               <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -78,7 +78,7 @@ export function ContactForm({ config }: { config: SiteConfig }) {
             </div>
           </div>
 
-          <div className="bg-white border border-zinc-100 p-6 sm:p-8 rounded-3xl shadow-sm flex-1 mt-4">
+          <div className="bg-white border border-zinc-100 p-6 sm:p-8 rounded-lg shadow-sm flex-1 mt-4">
             <h2 className="text-lg font-bold text-zinc-800 mb-6">ارسال پیام مستقیم</h2>
 
             {success && (
@@ -155,7 +155,7 @@ export function ContactForm({ config }: { config: SiteConfig }) {
         </div>
 
         <div className="lg:col-span-5 flex flex-col space-y-4">
-          <div className="bg-white border border-zinc-100 rounded-3xl p-4 shadow-sm flex-1 flex flex-col min-h-[350px] lg:min-h-0">
+          <div className="bg-white border border-zinc-100 rounded-lg p-4 shadow-sm flex-1 flex flex-col min-h-[350px] lg:min-h-0">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-base font-bold text-zinc-800 flex items-center gap-2">
                 <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -173,10 +173,10 @@ export function ContactForm({ config }: { config: SiteConfig }) {
               </a>
             </div>
 
-            <div className="relative flex-1 rounded-2xl overflow-hidden border border-zinc-100 bg-zinc-50">
+            <div className="relative flex-1 rounded-lg overflow-hidden border border-zinc-100 bg-zinc-50">
               <iframe
                 src={mapEmbedUrl}
-                className="absolute inset-0 w-full h-full border-0 rounded-2xl"
+                className="absolute inset-0 w-full h-full border-0 rounded-lg"
                 allowFullScreen
                 loading="lazy"
                 title={`موقعیت ${config.name} روی نقشه`}

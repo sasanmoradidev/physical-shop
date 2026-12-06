@@ -59,7 +59,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
     <div className="container mx-auto py-8 px-4 space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-100">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
             <UsersIcon className="h-6 w-6" />
           </div>
           <div>
@@ -79,7 +79,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
 
       <form
         action="/admin/users"
-        className="bg-white border border-zinc-100 p-4 rounded-2xl shadow-sm flex flex-col md:flex-row md:items-center gap-3"
+        className="bg-white border border-zinc-100 p-4 rounded-lg shadow-sm flex flex-col md:flex-row md:items-center gap-3"
       >
         <div className="relative flex-1">
           <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 h-4 w-4" />
@@ -136,7 +136,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
             return (
               <Card
                 key={item.id}
-                className="border-zinc-100 shadow-sm rounded-2xl p-5 bg-white hover:shadow-md transition duration-200"
+                className="border-zinc-100 shadow-sm rounded-lg p-5 bg-white hover:shadow-md transition duration-200"
               >
                 <CardContent className="p-0 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
                   <div className="flex items-center gap-4 flex-1">

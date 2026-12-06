@@ -50,7 +50,7 @@ export default async function PaymentCallbackPage({
     <div className="container mx-auto px-4 py-20 max-w-lg animate-fade-in">
       {isSuccess ? (
         /* ۱. نمای تراکنش موفقیت‌آمیز */
-        <Card className="border-zinc-100 shadow-md rounded-3xl overflow-hidden bg-white text-center">
+        <Card className="border-zinc-100 shadow-md rounded-lg overflow-hidden bg-white text-center">
           <CardContent className="p-8 sm:p-10 flex flex-col items-center justify-center space-y-6">
             
             {/* کامپوننت پاک‌کننده سبد خرید کاربری */}
@@ -68,7 +68,7 @@ export default async function PaymentCallbackPage({
             </div>
 
             {/* نمایش شناسه درگاه به عنوان کد رهگیری تراکنش */}
-            <div className="w-full bg-zinc-50 border border-zinc-100/80 p-4 rounded-2xl flex items-center justify-between text-xs">
+            <div className="w-full bg-zinc-50 border border-zinc-100/80 p-4 rounded-lg flex items-center justify-between text-xs">
               <span className="text-zinc-400">شناسه تراکنش (Authority):</span>
               <span className="font-mono font-bold text-zinc-800 tracking-tight select-all">
                 {Authority.slice(-10).toUpperCase()}
@@ -95,7 +95,7 @@ export default async function PaymentCallbackPage({
         </Card>
       ) : (
         /* ۲. نمای تراکنش ناموفق یا لغوشده */
-        <Card className="border-zinc-100 shadow-md rounded-3xl overflow-hidden bg-white text-center">
+        <Card className="border-zinc-100 shadow-md rounded-lg overflow-hidden bg-white text-center">
           <CardContent className="p-8 sm:p-10 flex flex-col items-center justify-center space-y-6">
             
             <div className="h-20 w-20 rounded-full bg-red-50 border border-red-100 text-red-600 flex items-center justify-center text-3xl shadow-inner animate-pulse">

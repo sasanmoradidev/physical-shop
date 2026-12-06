@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 export default function UnauthorizedPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-50">
-      <div className="max-w-md w-full bg-white border border-zinc-100 rounded-3xl shadow-sm p-8 text-center space-y-6">
-        <div className="mx-auto w-16 h-16 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center">
+      <div className="max-w-md w-full bg-white border border-zinc-100 rounded-lg shadow-sm p-8 text-center space-y-6">
+        <div className="mx-auto w-16 h-16 bg-red-50 text-red-600 rounded-lg flex items-center justify-center">
           <ShieldAlert className="h-8 w-8" />
         </div>
         <div className="space-y-2">

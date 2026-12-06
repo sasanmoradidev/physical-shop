@@ -17,7 +17,7 @@ export default function NotFound() {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 bg-blue-500/10 blur-3xl rounded-full" />
           
           {/* باکس تیره نگهدارنده قطب‌نما با افکت پالس ملایم */}
-          <div className="relative p-6 bg-zinc-900 border border-zinc-800/80 rounded-3xl text-blue-500 shadow-2xl flex items-center justify-center animate-pulse">
+          <div className="relative p-6 bg-zinc-900 border border-zinc-800/80 rounded-lg text-blue-500 shadow-2xl flex items-center justify-center animate-pulse">
             <Compass className="h-16 w-16" />
           </div>
         </div>

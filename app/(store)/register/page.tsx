@@ -120,9 +120,9 @@ function RegisterForm() {
   }
 
   return (
-    <div className="w-full max-w-md bg-white border border-zinc-100 rounded-3xl shadow-sm p-6 sm:p-8 space-y-6 animate-fade-in">
+    <div className="w-full max-w-md bg-white border border-zinc-100 rounded-lg shadow-sm p-6 sm:p-8 space-y-6 animate-fade-in">
       <div className="text-center space-y-2">
-        <div className="mx-auto w-12 h-12 bg-brand-soft text-brand rounded-2xl flex items-center justify-center mb-4">
+        <div className="mx-auto w-12 h-12 bg-brand-soft text-brand rounded-lg flex items-center justify-center mb-4">
           <UserPlus className="w-6 h-6" />
         </div>
         <h1 className="text-2xl font-bold text-zinc-950">

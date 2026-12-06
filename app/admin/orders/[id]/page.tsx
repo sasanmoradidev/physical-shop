@@ -60,7 +60,7 @@ export default async function OrderDetailPage({ params }: Props) {
     <div className="container max-w-5xl mx-auto py-8 px-4 space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-100">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
             <FileText className="h-6 w-6" />
           </div>
           <div>
@@ -105,7 +105,7 @@ export default async function OrderDetailPage({ params }: Props) {
             />
           )}
 
-          <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+          <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
             <CardHeader className="border-b border-zinc-50 bg-zinc-50/20 pb-4">
               <div className="flex items-center gap-2 text-zinc-800">
                 <ShoppingBag className="h-5 w-5 text-blue-600" />
@@ -145,7 +145,7 @@ export default async function OrderDetailPage({ params }: Props) {
             </CardContent>
           </Card>
 
-          <Card className="border-zinc-100 shadow-sm rounded-2xl p-6 bg-zinc-50/20 border">
+          <Card className="border-zinc-100 shadow-sm rounded-lg p-6 bg-zinc-50/20 border">
             <div className="flex justify-between items-center text-zinc-600 text-sm">
               <span>جمع مبالغ اقلام سبد</span>
               <span className="font-semibold text-zinc-800">
@@ -174,7 +174,7 @@ export default async function OrderDetailPage({ params }: Props) {
         </div>
 
         <div className="space-y-6">
-          <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+          <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
             <CardHeader className="border-b border-zinc-50 bg-zinc-50/20 pb-4">
               <div className="flex items-center gap-2 text-zinc-800">
                 <CheckCircle2 className="h-5 w-5 text-blue-600" />
@@ -199,7 +199,7 @@ export default async function OrderDetailPage({ params }: Props) {
             </CardContent>
           </Card>
 
-          <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+          <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
             <CardHeader className="border-b border-zinc-50 bg-zinc-50/20 pb-4">
               <div className="flex items-center gap-2 text-zinc-800">
                 <MapPin className="h-5 w-5 text-blue-600" />

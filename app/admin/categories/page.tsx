@@ -17,7 +17,7 @@ export default async function AdminCategoriesPage() {
   return (
     <div className="container mx-auto py-8 px-4 space-y-8 animate-fade-in">
       <div className="flex items-center gap-3.5 pb-6 border-b border-zinc-100">
-        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
           <FolderTree className="h-6 w-6" />
         </div>
         <div>

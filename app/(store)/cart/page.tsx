@@ -55,7 +55,7 @@ export default function CartPage() {
           {items.map((item) => (
             <Card
               key={`${item.id}-${item.variantId || "base"}`}
-              className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white hover:shadow-md transition duration-200"
+              className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white hover:shadow-md transition duration-200"
             >
               <CardContent className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-4 w-full sm:w-auto">
@@ -108,7 +108,7 @@ export default function CartPage() {
           ))}
         </div>
 
-        <div className="bg-zinc-50 border border-zinc-100/80 p-6 rounded-2xl lg:sticky lg:top-24 space-y-6">
+        <div className="bg-zinc-50 border border-zinc-100/80 p-6 rounded-lg lg:sticky lg:top-24 space-y-6">
           <h2 className="text-lg font-bold text-zinc-800 border-b border-zinc-200/60 pb-4">خلاصه سبد خرید</h2>
           <div className="space-y-4 text-xs text-zinc-600">
             <div className="flex justify-between items-center">

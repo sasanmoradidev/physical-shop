@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
+import { expireStaleOnlineOrders } from "@/lib/expire-orders";
 
 export async function GET(
   req: Request,
@@ -24,6 +25,8 @@ export async function GET(
 
     const { id } = await params;
 
+    await expireStaleOnlineOrders(payload.userId);
+    
     const order = await prisma.order.findFirst({
       where: {
         id,

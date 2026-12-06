@@ -33,7 +33,7 @@ export default async function EditUserPage({ params }: Props) {
     <div className="container max-w-4xl mx-auto py-8 px-4 space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-100">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
             <UserCog className="h-6 w-6" />
           </div>
           <div>
@@ -50,7 +50,7 @@ export default async function EditUserPage({ params }: Props) {
         </Button>
       </div>
 
-      <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardHeader className="border-b border-zinc-100/60 bg-zinc-50/10 pb-4">
           <CardTitle className="text-sm font-bold text-zinc-800 flex items-center gap-2">
             <Users className="h-4.5 w-4.5 text-blue-600" />

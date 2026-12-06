@@ -8,6 +8,9 @@ git fetch origin
 git reset --hard origin/master
 git clean -fd -e public/uploads
 
+بعد از تغییر .env
+npm run build
+pm2 restart all --update-env
 
 
 # ۱. اعمال ستون attempts روی دیتابیس لوکال (بدون حذف دیتا)

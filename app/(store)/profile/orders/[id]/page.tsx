@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OrderBadge } from "@/components/admin/order-badge";
@@ -11,7 +10,6 @@ import {
   ArrowRight,
   ShoppingBag,
   MapPin,
-  CreditCard,
   Calendar,
   User,
   Phone,
@@ -57,7 +55,6 @@ export default function OrderDetailPage() {
   const { id } = useParams();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
-  const [repaying, setRepaying] = useState(false);
 
   useEffect(() => {
     fetch(`/api/orders/${id}`)
@@ -74,30 +71,6 @@ export default function OrderDetailPage() {
         setLoading(false);
       });
   }, [id]);
-
-  async function handleRepay() {
-    if (!order) return;
-    setRepaying(true);
-    try {
-      const res = await fetch("/api/payment/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order.id }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.url) {
-        window.location.assign(data.url);
-      } else {
-        toast.error(data.error || "خطا در ایجاد درگاه پرداخت");
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error("خطایی رخ داده است.");
-    } finally {
-      setRepaying(false);
-    }
-  }
 
   if (loading) {
     return (
@@ -262,23 +235,9 @@ export default function OrderDetailPage() {
                   </Button>
                 </div>
               )}
-
-              {order.status === "PENDING" && !isCardPayment && (
-                <div className="pt-2 border-t border-zinc-100">
-                  <Button
-                    disabled={repaying}
-                    onClick={handleRepay}
-                    className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-10 flex items-center justify-center gap-1.5 shadow-sm"
-                  >
-                    <CreditCard className="h-4 w-4" />
-                    <span>{repaying ? "در حال اتصال..." : "پرداخت مجدد فاکتور"}</span>
-                  </Button>
-                </div>
-              )}
             </CardContent>
           </Card>
 
-          {/* نمایش رسید ارسالی کاربر در صورت وجود */}
           {(order.receiptImage || order.receiptTrackingCode) && (
             <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
               <CardHeader className="border-b border-zinc-50 bg-zinc-50/20 pb-4">

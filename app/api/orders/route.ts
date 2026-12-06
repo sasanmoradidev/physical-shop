@@ -78,6 +78,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "آدرس معتبر یافت نشد" }, { status: 404 });
     }
 
+    // برای پرداخت آنلاین موجودی بعد از تایید پرداخت کسر می‌شود؛ برای کارت به کارت و COD همین الان کسر می‌شود
+    const shouldDeductNow = paymentMethod.code !== "ONLINE";
+
     const order = await prisma.$transaction(async (tx) => {
       let subtotal = 0;
       const orderItemsToCreate = [];
@@ -109,20 +112,28 @@ export async function POST(req: Request) {
             ? Number(selectedVariant.price)
             : Number(product.price);
 
-          const variantUpdate = await tx.productVariant.updateMany({
-            where: { id: selectedVariant.id, stock: { gte: item.quantity } },
-            data: { stock: { decrement: item.quantity } },
-          });
-          if (variantUpdate.count === 0) {
+          if (shouldDeductNow) {
+            const variantUpdate = await tx.productVariant.updateMany({
+              where: { id: selectedVariant.id, stock: { gte: item.quantity } },
+              data: { stock: { decrement: item.quantity } },
+            });
+            if (variantUpdate.count === 0) {
+              throw new Error(`موجودی تنوع ${selectedVariant.name} کافی نیست.`);
+            }
+          } else if (selectedVariant.stock < item.quantity) {
             throw new Error(`موجودی تنوع ${selectedVariant.name} کافی نیست.`);
           }
         }
 
-        const productUpdate = await tx.product.updateMany({
-          where: { id: product.id, stock: { gte: item.quantity } },
-          data: { stock: { decrement: item.quantity } },
-        });
-        if (productUpdate.count === 0) {
+        if (shouldDeductNow) {
+          const productUpdate = await tx.product.updateMany({
+            where: { id: product.id, stock: { gte: item.quantity } },
+            data: { stock: { decrement: item.quantity } },
+          });
+          if (productUpdate.count === 0) {
+            throw new Error(`موجودی کالا ${product.title} کافی نیست.`);
+          }
+        } else if (product.stock < item.quantity) {
           throw new Error(`موجودی کالا ${product.title} کافی نیست.`);
         }
 
@@ -178,4 +189,4 @@ export async function POST(req: Request) {
     const message = error instanceof Error ? error.message : "Server Error";
     return NextResponse.json({ error: message }, { status: 400 });
   }
-} 
+}

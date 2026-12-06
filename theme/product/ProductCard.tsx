@@ -45,7 +45,7 @@ export function ProductCard({ product }: ProductCardProps) {
       title={product.title}
       className="group block h-full"
     >
-      <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-300 hover:border-zinc-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
+      <article className="flex h-full flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition-all duration-300 hover:border-zinc-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)]">
         <div className="relative flex aspect-square items-center justify-center p-4">
           <Image
             src={image}

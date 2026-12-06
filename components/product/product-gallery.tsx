@@ -32,7 +32,7 @@ export function ProductGallery({ images, productTitle = "" }: Props) {
 
   if (!images || images.length === 0) {
     return (
-      <div className="border border-zinc-100 rounded-2xl p-6 bg-white flex items-center justify-center max-h-[380px] aspect-square overflow-hidden shadow-sm">
+      <div className="border border-zinc-100 rounded-lg p-6 bg-white flex items-center justify-center max-h-[380px] aspect-square overflow-hidden shadow-sm">
         <Image
           src="/placeholder.png"
           alt=""
@@ -48,7 +48,7 @@ export function ProductGallery({ images, productTitle = "" }: Props) {
     <div className="space-y-4 animate-fade-in w-full">
       
       {/* ۱. اسلایدر اصلی تصاویر به همراه درگاه زوم تلسکوپی و ناوبری */}
-      <div className="relative group border border-zinc-100 rounded-2xl bg-white overflow-hidden shadow-sm">
+      <div className="relative group border border-zinc-100 rounded-lg bg-white overflow-hidden shadow-sm">
         <Swiper
           modules={[Pagination, Navigation, Keyboard, Zoom]}
           pagination={{ clickable: true, el: ".gallery-pagination" }}

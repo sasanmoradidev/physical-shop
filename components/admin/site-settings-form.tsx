@@ -53,7 +53,7 @@ export function SiteSettingsForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* ۱. هویت برند، لوگو و سئو */}
-      <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4">
           <CardTitle className="text-sm font-bold text-zinc-800 flex items-center gap-2">
             <Store className="h-4.5 w-4.5 text-blue-600" />
@@ -162,7 +162,7 @@ export function SiteSettingsForm({
       </Card>
 
       {/* ۲. اطلاعات تماس و شبکه‌های اجتماعی */}
-      <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4">
           <CardTitle className="text-sm font-bold text-zinc-800 flex items-center gap-2">
             <Phone className="h-4.5 w-4.5 text-blue-600" />
@@ -243,7 +243,7 @@ export function SiteSettingsForm({
       </Card>
 
       {/* ۳. آدرس و موقعیت روی نقشه */}
-      <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4">
           <CardTitle className="text-sm font-bold text-zinc-800 flex items-center gap-2">
             <MapPin className="h-4.5 w-4.5 text-blue-600" />
@@ -356,7 +356,7 @@ export function SiteSettingsForm({
       </Card>
 
       {/* ۴. فوتر */}
-      <Card className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
         <CardHeader className="border-b border-zinc-100 bg-zinc-50/20 pb-4">
           <CardTitle className="text-sm font-bold text-zinc-800 flex items-center gap-2">
             <FileText className="h-4.5 w-4.5 text-blue-600" />

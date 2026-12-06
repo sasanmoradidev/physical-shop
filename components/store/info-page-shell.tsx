@@ -59,9 +59,9 @@ export function InfoPageShell({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* محتوای اصلی */}
-        <article className="lg:col-span-8 bg-white border border-zinc-100 rounded-3xl shadow-sm p-6 sm:p-10 space-y-8">
+        <article className="lg:col-span-8 bg-white border border-zinc-100 rounded-lg shadow-sm p-6 sm:p-10 space-y-8">
           <header className="flex items-start gap-4 pb-6 border-b border-zinc-100">
-            <div className="p-3 rounded-2xl bg-brand-soft text-brand shrink-0">
+            <div className="p-3 rounded-lg bg-brand-soft text-brand shrink-0">
               {icon}
             </div>
             <div className="space-y-1.5">
@@ -79,7 +79,7 @@ export function InfoPageShell({
 
         {/* ستون کناری: دسترسی بین صفحات راهنما و تماس سریع */}
         <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
-          <div className="bg-white border border-zinc-100 rounded-3xl shadow-sm p-6 space-y-4">
+          <div className="bg-white border border-zinc-100 rounded-lg shadow-sm p-6 space-y-4">
             <h2 className="text-sm font-extrabold text-zinc-900">
               راهنما و اطلاعات فروشگاه
             </h2>
@@ -105,7 +105,7 @@ export function InfoPageShell({
             </ul>
           </div>
 
-          <div className="bg-zinc-50 border border-zinc-100 rounded-3xl p-6 space-y-4">
+          <div className="bg-zinc-50 border border-zinc-100 rounded-lg p-6 space-y-4">
             <h2 className="text-sm font-extrabold text-zinc-900">
               نیاز به راهنمایی دارید؟
             </h2>

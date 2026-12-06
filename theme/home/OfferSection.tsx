@@ -30,7 +30,7 @@ export function OfferSection({
   return (
     <div className="container mx-auto px-4 mt-10">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        <div className="relative overflow-hidden rounded-2xl h-[220px] md:h-auto md:min-h-[420px] shadow-sm bg-zinc-900">
+        <div className="relative overflow-hidden rounded-lg h-[220px] md:h-auto md:min-h-[420px] shadow-sm bg-zinc-900">
           {banner.image && (
             <Image
               src={banner.image}

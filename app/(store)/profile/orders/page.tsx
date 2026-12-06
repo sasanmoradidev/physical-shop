@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { OrderBadge } from "@/components/admin/order-badge";
-import { Calendar, CreditCard, ArrowUpRight, Inbox, Upload } from "lucide-react";
+import { Calendar, ArrowUpRight, Inbox, Upload } from "lucide-react";
 
 type Order = {
   id: string;
@@ -22,7 +21,6 @@ type Order = {
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [repayingId, setRepayingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/orders/my")
@@ -40,30 +38,6 @@ export default function OrdersPage() {
         setLoading(false);
       });
   }, []);
-
-  async function handleRepay(orderId: string) {
-    setRepayingId(orderId);
-    try {
-      const res = await fetch("/api/payment/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.url) {
-        window.location.assign(data.url);
-      } else {
-        toast.error(data.error || "خطا در ایجاد درگاه پرداخت");
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error("خطایی در ارتباط با سرور رخ داده است.");
-    } finally {
-      setRepayingId(null);
-    }
-  }
 
   if (loading) {
     return (
@@ -107,7 +81,6 @@ export default function OrdersPage() {
             const orderDate = new Date(order.createdAt).toLocaleDateString("fa-IR");
             const isPending = order.status === "PENDING";
             const isCardPayment = order.paymentMethod?.code === "CARD";
-            const isRepaying = repayingId === order.id;
 
             return (
               <Card
@@ -151,17 +124,6 @@ export default function OrdersPage() {
                             <Upload className="h-3.5 w-3.5" />
                             <span>ثبت رسید پرداخت</span>
                           </Link>
-                        </Button>
-                      )}
-
-                      {isPending && !isCardPayment && (
-                        <Button
-                          disabled={isRepaying}
-                          onClick={() => handleRepay(order.id)}
-                          className="rounded-xl h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm"
-                        >
-                          <CreditCard className="h-4 w-4" />
-                          <span>{isRepaying ? "اتصال..." : "پرداخت مجدد"}</span>
                         </Button>
                       )}
 

@@ -7,6 +7,8 @@ import { OrderStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
+import { expireStaleOnlineOrders } from "@/lib/expire-orders";
+
 import {
   ClipboardList,
   User,
@@ -25,6 +27,8 @@ type Props = {
 
 export default async function AdminOrdersPage({ searchParams }: Props) {
   await requirePagePermission("MANAGE_ORDERS");
+  
+  await expireStaleOnlineOrders();
 
   const { status } = await searchParams;
   const validStatus =
@@ -58,7 +62,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
   return (
     <div className="container mx-auto py-8 px-4 space-y-8 animate-fade-in">
       <div className="flex items-center gap-3.5 pb-6 border-b border-zinc-100">
-        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
+        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
           <ClipboardList className="h-6 w-6" />
         </div>
         <div>
@@ -109,7 +113,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
 
             return (
               <Link key={order.id} href={`/admin/orders/${order.id}`} className="block group">
-                <Card className="border-zinc-100 shadow-sm rounded-2xl p-5 hover:shadow-md transition duration-200 bg-white">
+                <Card className="border-zinc-100 shadow-sm rounded-lg p-5 hover:shadow-md transition duration-200 bg-white">
                   <CardContent className="p-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                     <div className="space-y-3.5 flex-1">
                       <div className="flex flex-wrap items-center gap-2.5">
