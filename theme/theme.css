@@ -4,3 +4,50 @@
   --brand-foreground: #ffffff;
   --brand-soft: #eff6ff;
 }
+
+/* استایل مدرن کپسولی نقطه‌های اسلایدر اصلی */
+.hero-swiper.swiper {
+  --swiper-pagination-bullet-horizontal-gap: 0px;
+}
+
+.hero-swiper.swiper.swiper-horizontal > .swiper-pagination-bullets {
+  bottom: 14px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+@media (min-width: 768px) {
+  .hero-swiper.swiper.swiper-horizontal > .swiper-pagination-bullets {
+    bottom: 20px;
+  }
+}
+
+.hero-swiper.swiper .swiper-pagination-bullets .swiper-pagination-bullet {
+  width: 7px;
+  height: 7px;
+  margin: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 1;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.hero-swiper.swiper .swiper-pagination-bullets .swiper-pagination-bullet:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.hero-swiper.swiper .swiper-pagination-bullets .swiper-pagination-bullet-active {
+  width: 24px;
+  background: #ffffff;
+}
+/* استایل مدرن کپسولی نقطه‌های اسلایدر اصلی */

@@ -78,7 +78,15 @@ export default function OrdersPage() {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => {
-            const orderDate = new Date(order.createdAt).toLocaleDateString("fa-IR");
+            const createdAt = new Date(order.createdAt);
+            const orderDate = createdAt.toLocaleDateString("fa-IR", {
+              timeZone: "Asia/Tehran",
+            });
+            const orderTime = createdAt.toLocaleTimeString("fa-IR", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "Asia/Tehran",
+            });
             const isPending = order.status === "PENDING";
             const isCardPayment = order.paymentMethod?.code === "CARD";
 
@@ -96,7 +104,9 @@ export default function OrdersPage() {
 
                       <span className="inline-flex items-center gap-1.5 text-[10px] text-zinc-400 font-semibold">
                         <Calendar className="h-3.5 w-3.5" />
-                        <span>{orderDate}</span>
+                        <span>
+                          {orderDate} - ساعت {orderTime}
+                        </span>
                       </span>
                     </div>
 

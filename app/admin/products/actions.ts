@@ -23,10 +23,35 @@ type VariantInput = {
   stock?: number | string;
 };
 
+type SpecificationInput = {
+  name: string;
+  value: string;
+};
+
 type ActionResult = {
   success: boolean;
   message?: string;
 };
+
+function parseSpecifications(formData: FormData) {
+  const raw = formData.get("specifications") as string | null;
+  if (!raw) return [];
+
+  const parsed = JSON.parse(raw) as SpecificationInput[];
+  if (!Array.isArray(parsed)) return [];
+
+  return parsed
+    .map((s) => ({
+      name: String(s?.name || "").trim(),
+      value: String(s?.value || "").trim(),
+    }))
+    .filter((s) => s.name !== "" && s.value !== "")
+    .map((s, index) => ({
+      name: s.name,
+      value: s.value,
+      order: index,
+    }));
+}
 
 async function saveImage(file: File) {
   const ext = MIME_TO_EXT[file.type];
@@ -76,7 +101,6 @@ function resolvePriceAndStock(formData: FormData, parsedVariants: VariantInput[]
     );
 
     if (hasVariantWithoutCustomPrice) {
-      // اگر حداقل یک تنوع قیمت مجزا نداشته باشد، باید قیمت پایه معتبر باشد تا قیمت آن تنوع حفظ شود
       if (Number.isNaN(basePrice) || basePrice <= 0) {
         throw new Error(
           "برای تنوع‌هایی که قیمت مجزا ندارند، وارد کردن قیمت پایه محصول الزامی است."
@@ -150,6 +174,7 @@ export async function createProduct(formData: FormData): Promise<ActionResult | 
     const variantsRaw = formData.get("variants") as string;
     const parsedVariants: VariantInput[] = variantsRaw ? JSON.parse(variantsRaw) : [];
     const { finalPrice, finalStock } = resolvePriceAndStock(formData, parsedVariants);
+    const cleanedSpecs = parseSpecifications(formData);
 
     const product = await prisma.product.create({
       data: {
@@ -173,6 +198,13 @@ export async function createProduct(formData: FormData): Promise<ActionResult | 
             stock: Number(v.stock) || 0,
           })),
         },
+        ...(cleanedSpecs.length > 0
+          ? {
+              specifications: {
+                create: cleanedSpecs,
+              },
+            }
+          : {}),
       },
     });
 
@@ -235,6 +267,7 @@ export async function updateProduct(
     const variantsRaw = formData.get("variants") as string;
     const parsedVariants: VariantInput[] = variantsRaw ? JSON.parse(variantsRaw) : [];
     const { finalPrice, finalStock } = resolvePriceAndStock(formData, parsedVariants);
+    const cleanedSpecs = parseSpecifications(formData);
 
     await prisma.$transaction(async (tx) => {
       await tx.product.update({
@@ -299,6 +332,21 @@ export async function updateProduct(
             sku: v.sku && String(v.sku).trim() !== "" ? String(v.sku).trim() : null,
             price: v.price && Number(v.price) > 0 ? Number(v.price) : null,
             stock: Number(v.stock) || 0,
+          })),
+        });
+      }
+
+      await tx.productSpecification.deleteMany({
+        where: { productId: id },
+      });
+
+      if (cleanedSpecs.length > 0) {
+        await tx.productSpecification.createMany({
+          data: cleanedSpecs.map((s) => ({
+            productId: id,
+            name: s.name,
+            value: s.value,
+            order: s.order,
           })),
         });
       }

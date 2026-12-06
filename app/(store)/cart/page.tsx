@@ -34,7 +34,10 @@ export default function CartPage() {
         <p className="text-xs text-zinc-400 mb-8 leading-relaxed">
           در حال حاضر هیچ محصولی در سبد خرید شما وجود ندارد. می‌توانید برای مشاهده کالاها به فروشگاه بازگردید.
         </p>
-        <Button asChild size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-8 py-3 rounded-xl shadow-sm">
+        <Button
+          asChild
+          className="w-full sm:w-auto h-12 sm:h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-xs px-8 rounded-xl shadow-sm"
+        >
           <Link href="/">بازگشت به فروشگاه</Link>
         </Button>
       </div>
@@ -55,7 +58,7 @@ export default function CartPage() {
           {items.map((item) => (
             <Card
               key={`${item.id}-${item.variantId || "base"}`}
-              className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white hover:shadow-md transition duration-200"
+              className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden bg-white hover:shadow-md transition duration-200"
             >
               <CardContent className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-4 w-full sm:w-auto">
@@ -82,15 +85,25 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto border-t sm:border-t-0 pt-4 sm:pt-0 border-zinc-50">
+                <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto border-t sm:border-t-0 pt-4 sm:pt-0 border-zinc-50">
                   <div className="flex items-center border border-zinc-200 rounded-xl bg-zinc-50/50 p-1">
-                    <Button variant="ghost" onClick={() => increase(item.id, item.variantId)} className="w-8 h-8 p-0 rounded-lg hover:bg-white text-zinc-500 hover:text-blue-600">
+                    <Button
+                      variant="ghost"
+                      onClick={() => increase(item.id, item.variantId)}
+                      className="w-10 h-10 sm:w-8 sm:h-8 p-0 rounded-lg hover:bg-white text-zinc-500 hover:text-blue-600"
+                      aria-label="افزایش تعداد"
+                    >
                       <Plus className="w-4 h-4" />
                     </Button>
-                    <span className="w-8 text-center font-extrabold text-zinc-800 select-none text-xs">
+                    <span className="w-9 sm:w-8 text-center font-extrabold text-zinc-800 select-none text-sm sm:text-xs">
                       {item.quantity.toLocaleString("fa-IR")}
                     </span>
-                    <Button variant="ghost" onClick={() => decrease(item.id, item.variantId)} className="w-8 h-8 p-0 rounded-lg hover:bg-white text-zinc-500 hover:text-blue-600">
+                    <Button
+                      variant="ghost"
+                      onClick={() => decrease(item.id, item.variantId)}
+                      className="w-10 h-10 sm:w-8 sm:h-8 p-0 rounded-lg hover:bg-white text-zinc-500 hover:text-blue-600"
+                      aria-label="کاهش تعداد"
+                    >
                       <Minus className="w-4 h-4" />
                     </Button>
                   </div>
@@ -98,7 +111,8 @@ export default function CartPage() {
                   <Button
                     variant="ghost"
                     onClick={() => removeItem(item.id, item.variantId)}
-                    className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-xl h-9 w-9"
+                    className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-xl h-10 w-10 sm:h-9 sm:w-9"
+                    aria-label="حذف کالا"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
@@ -108,7 +122,7 @@ export default function CartPage() {
           ))}
         </div>
 
-        <div className="bg-zinc-50 border border-zinc-100/80 p-6 rounded-lg lg:sticky lg:top-24 space-y-6">
+        <div className="bg-zinc-50 border border-zinc-100/80 p-6 rounded-2xl lg:sticky lg:top-24 space-y-6">
           <h2 className="text-lg font-bold text-zinc-800 border-b border-zinc-200/60 pb-4">خلاصه سبد خرید</h2>
           <div className="space-y-4 text-xs text-zinc-600">
             <div className="flex justify-between items-center">
@@ -132,7 +146,10 @@ export default function CartPage() {
             </div>
           </div>
 
-          <Button asChild className="w-full flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs h-11 rounded-xl shadow-sm gap-1.5">
+          <Button
+            asChild
+            className="w-full flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-xs h-12 rounded-xl shadow-sm gap-2"
+          >
             <Link href="/checkout">
               <span>ادامه خرید و ثبت سفارش</span>
               <ArrowLeft className="w-4 h-4" />

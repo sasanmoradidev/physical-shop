@@ -47,7 +47,15 @@ export default async function AdminTransactionsPage() {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => {
-            const orderDate = new Date(order.createdAt).toLocaleDateString("fa-IR");
+            const createdAt = new Date(order.createdAt);
+            const orderDate = createdAt.toLocaleDateString("fa-IR", {
+              timeZone: "Asia/Tehran",
+            });
+            const orderTime = createdAt.toLocaleTimeString("fa-IR", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "Asia/Tehran",
+            });
 
             return (
               <Card
@@ -63,7 +71,9 @@ export default async function AdminTransactionsPage() {
 
                       <span className="inline-flex items-center gap-1.5 text-[10px] text-zinc-400 font-semibold">
                         <Calendar className="h-3.5 w-3.5" />
-                        <span>{orderDate}</span>
+                        <span>
+                          {orderDate} - ساعت {orderTime}
+                        </span>
                       </span>
 
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">

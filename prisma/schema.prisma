@@ -112,6 +112,8 @@ model Product {
   
   variants      ProductVariant[]
 
+  specifications ProductSpecification[]
+
   stock         Int              @default(0)
   categoryId    String
   createdAt     DateTime         @default(now())
@@ -126,6 +128,18 @@ model Product {
   @@index([categoryId])
   @@index([brandId])
   @@index([isActive, createdAt(sort: Desc)])
+}
+
+model ProductSpecification {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  name      String  // عنوان مشخصه (مثال: جنس)
+  value     String  // مقدار مشخصه (مثال: ۱۰۰٪ نخ پنبه)
+  order     Int     @default(0)
+
+  @@index([productId])
 }
 
 model ShippingMethod {

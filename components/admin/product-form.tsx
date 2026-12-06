@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { createProduct, updateProduct } from "@/app/admin/products/actions";
 import { ImageManager } from "@/components/admin/image-manager";
 import { createBrandInline } from "@/app/admin/brands/actions";
-import { Plus, X, Check, Loader2, Trash2 } from "lucide-react";
+import { Plus, X, Check, Loader2, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
 
 type Category = {
@@ -37,6 +37,11 @@ type ProductWithImages = {
     price?: number | null;
     stock: number;
   }[];
+  specifications?: {
+    id?: string;
+    name: string;
+    value: string;
+  }[];
 };
 
 type Props = {
@@ -53,11 +58,26 @@ type VariantItem = {
   stock: number;
 };
 
+type SpecItem = {
+  id?: string;
+  name: string;
+  value: string;
+};
+
 type ImageItem = {
   id: string;
   url: string;
   file?: File;
 };
+
+const CLOTHING_SPEC_PRESETS = [
+  "جنس",
+  "قواره (فیت)",
+  "مناسب فصل",
+  "نحوه شستشو",
+  "طرح",
+  "کشور تولیدکننده",
+];
 
 export default function ProductForm({ categories, brands, product }: Props) {
   const [isPending, startTransition] = useTransition();
@@ -70,10 +90,54 @@ export default function ProductForm({ categories, brands, product }: Props) {
   const [isBrandPending, setIsBrandPending] = useState(false);
 
   const [variants, setVariants] = useState<VariantItem[]>(product?.variants || []);
+  const [specifications, setSpecifications] = useState<SpecItem[]>(
+    product?.specifications || []
+  );
 
   const needsBasePrice =
     variants.length === 0 ||
     variants.some((v) => !v.price || Number(v.price) <= 0);
+
+  function addVariantAfter(index: number) {
+    const next = [...variants];
+    next.splice(index + 1, 0, {
+      id: crypto.randomUUID(),
+      name: "",
+      sku: "",
+      price: "",
+      stock: 0,
+    });
+    setVariants(next);
+  }
+
+  function addPresetSpec(presetName: string) {
+    const alreadyExists = specifications.some(
+      (s) => s.name.trim() === presetName
+    );
+    if (alreadyExists) return;
+    setSpecifications([
+      ...specifications,
+      { id: crypto.randomUUID(), name: presetName, value: "" },
+    ]);
+  }
+
+  function addSpecAfter(index: number) {
+    const next = [...specifications];
+    next.splice(index + 1, 0, {
+      id: crypto.randomUUID(),
+      name: "",
+      value: "",
+    });
+    setSpecifications(next);
+  }
+
+  function moveSpec(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= specifications.length) return;
+    const next = [...specifications];
+    [next[index], next[target]] = [next[target], next[index]];
+    setSpecifications(next);
+  }
 
   async function handleInlineBrandCreate() {
     if (!newBrandName.trim()) return;
@@ -119,6 +183,10 @@ export default function ProductForm({ categories, brands, product }: Props) {
     const imageOrder = images.map((img) => img.id);
     formData.append("imageOrder", JSON.stringify(imageOrder));
     formData.append("variants", JSON.stringify(variants));
+    formData.append(
+      "specifications",
+      JSON.stringify(specifications.map(({ name, value }) => ({ name, value })))
+    );
 
     images.forEach((img) => {
       if (img.file) {
@@ -153,7 +221,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-lg shadow border p-8 space-y-8 animate-fade-in"
+      className="bg-white rounded-2xl shadow border p-8 space-y-8 animate-fade-in"
     >
       <section>
         <h2 className="text-lg font-semibold mb-4 text-gray-800">اطلاعات محصول</h2>
@@ -378,7 +446,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
         </div>
 
         {variants.length === 0 ? (
-          <div className="border border-dashed border-zinc-200 rounded-lg p-6 text-center text-xs text-zinc-400 bg-zinc-50/50">
+          <div className="border border-dashed border-zinc-200 rounded-2xl p-6 text-center text-xs text-zinc-400 bg-zinc-50/50">
             این محصول در حال حاضر ساده است. برای اضافه کردن رنگ یا سایز، روی «افزودن تنوع جدید» کلیک کنید.
           </div>
         ) : (
@@ -386,7 +454,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
             {variants.map((variant, index) => (
               <div
                 key={variant.id || index}
-                className="flex flex-col sm:flex-row gap-3 items-end bg-zinc-50 border border-zinc-200 p-4 rounded-lg animate-fade-in"
+                className="flex flex-col sm:flex-row gap-3 items-end bg-zinc-50 border border-zinc-200 p-4 rounded-2xl animate-fade-in"
               >
                 <div className="flex-1 w-full">
                   <label className="block text-[10px] font-bold text-zinc-500 mb-1">عنوان (مثال: رنگ مشکی)</label>
@@ -442,17 +510,166 @@ export default function ProductForm({ categories, brands, product }: Props) {
                     className="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newVars = [...variants];
-                    newVars.splice(index, 1);
-                    setVariants(newVars);
-                  }}
-                  className="bg-red-50 text-red-500 p-2.5 rounded-xl hover:bg-red-100 transition border border-red-100 flex-shrink-0"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => addVariantAfter(index)}
+                    className="bg-blue-50 text-blue-600 p-2.5 rounded-xl hover:bg-blue-100 transition border border-blue-100"
+                    title="افزودن تنوع بعدی"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newVars = [...variants];
+                      newVars.splice(index, 1);
+                      setVariants(newVars);
+                    }}
+                    className="bg-red-50 text-red-500 p-2.5 rounded-xl hover:bg-red-100 transition border border-red-100"
+                    title="حذف تنوع"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* بخش مشخصات محصول (ویژگی‌های جدولی) */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-800">مشخصات محصول</h2>
+            <p className="text-[11px] text-zinc-400">
+              ویژگی‌هایی مثل جنس، قواره، نحوه شستشو و... که در صفحه محصول به صورت جدول نمایش داده می‌شوند.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setSpecifications([
+                ...specifications,
+                { id: crypto.randomUUID(), name: "", value: "" },
+              ])
+            }
+            className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+          >
+            <Plus className="h-4 w-4" />
+            <span>افزودن مشخصه</span>
+          </button>
+        </div>
+
+        {/* دکمه‌های افزودن سریع مشخصات پرکاربرد پوشاک */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] text-zinc-400 font-semibold ml-1">افزودن سریع:</span>
+          {CLOTHING_SPEC_PRESETS.map((preset) => {
+            const exists = specifications.some((s) => s.name.trim() === preset);
+            return (
+              <button
+                key={preset}
+                type="button"
+                disabled={exists}
+                onClick={() => addPresetSpec(preset)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                  exists
+                    ? "bg-zinc-100 text-zinc-400 border-zinc-200 cursor-default"
+                    : "bg-white text-zinc-600 border-zinc-200 hover:border-blue-400 hover:text-blue-600 cursor-pointer"
+                }`}
+              >
+                {exists ? `✓ ${preset}` : `+ ${preset}`}
+              </button>
+            );
+          })}
+        </div>
+
+        {specifications.length === 0 ? (
+          <div className="border border-dashed border-zinc-200 rounded-2xl p-6 text-center text-xs text-zinc-400 bg-zinc-50/50">
+            هنوز مشخصه‌ای ثبت نشده است. از دکمه‌های بالا برای افزودن مشخصات استفاده کنید.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {specifications.map((spec, index) => (
+              <div
+                key={spec.id || index}
+                className="flex flex-col sm:flex-row gap-3 items-end bg-zinc-50 border border-zinc-200 p-3.5 rounded-2xl animate-fade-in"
+              >
+                <div className="w-full sm:w-56">
+                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                    عنوان مشخصه (مثال: جنس)
+                  </label>
+                  <input
+                    required
+                    value={spec.name}
+                    placeholder="مثال: جنس"
+                    onChange={(e) => {
+                      const next = [...specifications];
+                      next[index] = { ...next[index], name: e.target.value };
+                      setSpecifications(next);
+                    }}
+                    className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none font-semibold"
+                  />
+                </div>
+
+                <div className="flex-1 w-full">
+                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                    مقدار (مثال: ۱۰۰٪ نخ پنبه)
+                  </label>
+                  <input
+                    required
+                    value={spec.value}
+                    placeholder="مثال: ۱۰۰٪ نخ پنبه"
+                    onChange={(e) => {
+                      const next = [...specifications];
+                      next[index] = { ...next[index], value: e.target.value };
+                      setSpecifications(next);
+                    }}
+                    className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() => moveSpec(index, -1)}
+                    className="bg-white border border-zinc-200 text-zinc-600 p-2.5 rounded-xl hover:bg-zinc-100 disabled:opacity-35 transition"
+                    title="انتقال به بالا"
+                  >
+                    <ArrowUp className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === specifications.length - 1}
+                    onClick={() => moveSpec(index, 1)}
+                    className="bg-white border border-zinc-200 text-zinc-600 p-2.5 rounded-xl hover:bg-zinc-100 disabled:opacity-35 transition"
+                    title="انتقال به پایین"
+                  >
+                    <ArrowDown className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => addSpecAfter(index)}
+                    className="bg-blue-50 text-blue-600 p-2.5 rounded-xl hover:bg-blue-100 transition border border-blue-100"
+                    title="افزودن مشخصه بعدی"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = [...specifications];
+                      next.splice(index, 1);
+                      setSpecifications(next);
+                    }}
+                    className="bg-red-50 text-red-500 p-2.5 rounded-xl hover:bg-red-100 transition border border-red-100"
+                    title="حذف مشخصه"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

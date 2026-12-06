@@ -147,14 +147,12 @@ export default function CheckoutPage() {
         return;
       }
 
-      // ۱. پرداخت کارت به کارت -> انتقال به صفحه ثبت رسید
       if (paymentMethodCode === "CARD") {
         useCartStore.getState().clearCart();
         window.location.assign(`/payment/card/${data.id}`);
         return;
       }
 
-      // ۲. پرداخت در محل یا سایر روش‌های غیرآنلاین
       if (paymentMethodCode !== "ONLINE") {
         toast.success("سفارش شما با موفقیت ثبت شد.");
         useCartStore.getState().clearCart();
@@ -162,7 +160,6 @@ export default function CheckoutPage() {
         return;
       }
 
-      // ۳. درگاه پرداخت آنلاین
       const paymentRes = await fetch("/api/payment/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -202,7 +199,10 @@ export default function CheckoutPage() {
         <p className="text-xs text-zinc-500 mb-8">
           برای ادامه فرآیند تسویه حساب، ابتدا محصولی به سبد خرید اضافه کنید.
         </p>
-        <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-8">
+        <Button
+          asChild
+          className="w-full sm:w-auto h-12 sm:h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-xs rounded-xl px-8"
+        >
           <Link href="/products">مشاهده محصولات</Link>
         </Button>
       </div>
@@ -211,15 +211,18 @@ export default function CheckoutPage() {
 
   if (addresses.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-20 flex flex-col items-center justify-center text-center">
+      <div className="container mx-auto px-4 py-20 flex flex-col items-center justify-center text-center max-w-md">
         <div className="bg-amber-50 p-6 rounded-full mb-6">
           <MapPin className="w-16 h-16 text-amber-500" />
         </div>
         <h1 className="text-2xl font-bold text-zinc-800 mb-2">آدرسی ثبت نشده است!</h1>
-        <p className="text-zinc-500 mb-8 max-w-sm">
+        <p className="text-zinc-500 mb-8 max-w-sm text-sm">
           برای نهایی کردن سفارش و محاسبه دقیق تحویل کالا، ابتدا نیاز است آدرس خود را ثبت کنید.
         </p>
-        <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-8 py-3 rounded-xl shadow-sm flex items-center gap-2 w-fit">
+        <Button
+          asChild
+          className="w-full sm:w-auto h-12 sm:h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-xs px-8 rounded-xl shadow-sm flex items-center justify-center gap-2"
+        >
           <Link href="/profile/addresses/new?back=checkout">
             <Plus className="h-5 w-5" />
             <span>افزودن آدرس جدید</span>
@@ -249,7 +252,7 @@ export default function CheckoutPage() {
                 return (
                   <label
                     key={address.id}
-                    className={`flex items-start gap-4 p-5 border rounded-lg cursor-pointer transition-all duration-200 ${
+                    className={`flex items-start gap-4 p-5 border rounded-2xl cursor-pointer transition-all duration-200 ${
                       isSelected
                         ? "border-blue-600 bg-blue-50/20 ring-1 ring-blue-600"
                         : "border-zinc-200 hover:border-zinc-300 bg-white"
@@ -280,7 +283,7 @@ export default function CheckoutPage() {
             <div className="text-left pt-1">
               <Link
                 href="/profile/addresses/new?back=checkout"
-                className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1.5 mr-1"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:px-2 sm:py-1 rounded-xl bg-blue-50/70 sm:bg-transparent text-xs font-bold text-blue-600 hover:text-blue-700 transition"
               >
                 <Plus className="h-4 w-4" />
                 <span>افزودن آدرس جدید</span>
@@ -295,7 +298,7 @@ export default function CheckoutPage() {
             </h2>
 
             {shippingMethods.length === 0 ? (
-              <div className="p-5 border border-dashed rounded-lg text-xs text-zinc-400 text-center">
+              <div className="p-5 border border-dashed rounded-2xl text-xs text-zinc-400 text-center">
                 در حال حاضر هیچ شیوه ارسالی تعریف نشده است.
               </div>
             ) : (
@@ -306,7 +309,7 @@ export default function CheckoutPage() {
                   return (
                     <label
                       key={method.id}
-                      className={`flex items-start gap-4 p-5 border rounded-lg cursor-pointer transition-all duration-200 ${
+                      className={`flex items-start gap-4 p-5 border rounded-2xl cursor-pointer transition-all duration-200 ${
                         isSelected
                           ? "border-blue-600 bg-blue-50/20 ring-1 ring-blue-600"
                           : "border-zinc-200 hover:border-zinc-300 bg-white"
@@ -348,7 +351,7 @@ export default function CheckoutPage() {
             </h2>
 
             {paymentMethods.length === 0 ? (
-              <div className="p-5 border border-dashed rounded-lg text-xs text-zinc-400 text-center bg-zinc-50/20">
+              <div className="p-5 border border-dashed rounded-2xl text-xs text-zinc-400 text-center bg-zinc-50/20">
                 در حال حاضر هیچ روش پرداختی تعریف نشده است.
               </div>
             ) : (
@@ -358,7 +361,7 @@ export default function CheckoutPage() {
                   return (
                     <label
                       key={method.id}
-                      className={`flex items-start gap-4 p-5 border rounded-lg cursor-pointer transition-all duration-200 ${
+                      className={`flex items-start gap-4 p-5 border rounded-2xl cursor-pointer transition-all duration-200 ${
                         isSelected
                           ? "border-blue-600 bg-blue-50/20 ring-1 ring-blue-600"
                           : "border-zinc-200 hover:border-zinc-300 bg-white"
@@ -392,7 +395,7 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        <div className="bg-zinc-50 border border-zinc-100 p-6 rounded-lg lg:sticky lg:top-6 space-y-6">
+        <div className="bg-zinc-50 border border-zinc-100 p-6 rounded-2xl lg:sticky lg:top-6 space-y-6">
           <h2 className="text-xl font-bold text-zinc-800 border-b border-zinc-200/60 pb-4">
             فاکتور نهایی
           </h2>
@@ -437,7 +440,7 @@ export default function CheckoutPage() {
           <button
             disabled={loading || shippingMethods.length === 0 || paymentMethods.length === 0}
             onClick={submitOrder}
-            className={`w-full flex items-center justify-center text-white font-medium py-3.5 px-4 rounded-xl shadow-sm transition-all duration-200 ${
+            className={`w-full min-h-12 flex items-center justify-center text-white font-bold text-sm sm:text-xs py-3.5 px-4 rounded-xl shadow-sm transition-all duration-200 cursor-pointer ${
               loading || shippingMethods.length === 0 || paymentMethods.length === 0
                 ? "bg-zinc-400 cursor-not-allowed"
                 : "bg-emerald-600 hover:bg-emerald-700"
@@ -452,7 +455,7 @@ export default function CheckoutPage() {
                 در حال ثبت سفارش...
               </span>
             ) : (
-              <span className="flex items-center gap-2 text-xs font-bold">
+              <span className="flex items-center gap-2">
                 <span>
                   {paymentMethodCode === "CARD"
                     ? "ثبت سفارش و انتقال به صفحه کارت به کارت"

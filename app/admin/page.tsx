@@ -73,7 +73,7 @@ export default async function AdminPage() {
   return (
     <div className="space-y-8 animate-fade-in">
       <div className="flex items-center gap-3.5 pb-6 border-b border-zinc-100">
-        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
+        <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
           <LayoutDashboard className="h-6 w-6" />
         </div>
         <div>
@@ -86,7 +86,7 @@ export default async function AdminPage() {
         {stats.map((stat, i) => {
           const Icon = stat.icon;
           return (
-            <Card key={i} className="border-zinc-100 shadow-sm rounded-lg hover:shadow-md transition duration-200">
+            <Card key={i} className="border-zinc-100 shadow-sm rounded-2xl hover:shadow-md transition duration-200">
               <CardContent className="p-6 flex items-center justify-between">
                 <div className="space-y-2">
                   <span className="text-xs font-semibold text-zinc-400 block">{stat.title}</span>
@@ -95,7 +95,7 @@ export default async function AdminPage() {
                   </span>
                   <span className="text-[10px] text-zinc-400 block">{stat.description}</span>
                 </div>
-                <div className={`p-3 rounded-lg border shadow-sm ${stat.colorClass}`}>
+                <div className={`p-3 rounded-2xl border shadow-sm ${stat.colorClass}`}>
                   <Icon className="h-5 w-5" />
                 </div>
               </CardContent>
@@ -119,12 +119,20 @@ export default async function AdminPage() {
         ) : (
           <div className="space-y-4">
             {latestOrders.map((order) => {
-              const orderDate = new Date(order.createdAt).toLocaleDateString("fa-IR");
+              const createdAt = new Date(order.createdAt);
+              const orderDate = createdAt.toLocaleDateString("fa-IR", {
+                timeZone: "Asia/Tehran",
+              });
+              const orderTime = createdAt.toLocaleTimeString("fa-IR", {
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Asia/Tehran",
+              });
 
               return (
                 <Card
                   key={order.id}
-                  className="border-zinc-100 shadow-sm rounded-lg overflow-hidden hover:shadow-md transition duration-200"
+                  className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition duration-200"
                 >
                   <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -133,7 +141,7 @@ export default async function AdminPage() {
                           مشتری: {order.user.name}
                         </p>
                         <p className="text-[10px] text-zinc-400">
-                          ثبت‌شده در تاریخ: {orderDate}
+                          ثبت‌شده در: {orderDate} - ساعت {orderTime}
                         </p>
                       </div>
                       <OrderBadge status={order.status} />

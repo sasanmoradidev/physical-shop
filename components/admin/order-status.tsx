@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -14,6 +14,10 @@ export function OrderStatus({
   const router = useRouter();
   const [value, setValue] = useState(status);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setValue(status);
+  }, [status]);
 
   async function updateStatus(newStatus: string) {
     const prev = value;

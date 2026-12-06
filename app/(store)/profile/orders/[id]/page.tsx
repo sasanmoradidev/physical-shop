@@ -95,8 +95,18 @@ export default function OrderDetailPage() {
     );
   }
 
-  const orderDate = order.createdAt
-    ? new Date(order.createdAt).toLocaleDateString("fa-IR")
+  const createdAtDate = order.createdAt ? new Date(order.createdAt) : null;
+  const orderDate = createdAtDate
+    ? createdAtDate.toLocaleDateString("fa-IR", {
+        timeZone: "Asia/Tehran",
+      })
+    : "";
+  const orderTime = createdAtDate
+    ? createdAtDate.toLocaleTimeString("fa-IR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Tehran",
+      })
     : "";
   const shippingCostNum = Number(order.shippingCost || 0);
   const isCardPayment = order.paymentMethod?.code === "CARD";
@@ -213,7 +223,9 @@ export default function OrderDetailPage() {
               {orderDate && (
                 <div className="flex items-center justify-between text-xs text-zinc-500">
                   <span>تاریخ ثبت سفارش:</span>
-                  <span className="font-bold text-zinc-800">{orderDate}</span>
+                  <span className="font-bold text-zinc-800">
+                    {orderDate} - ساعت {orderTime}
+                  </span>
                 </div>
               )}
 

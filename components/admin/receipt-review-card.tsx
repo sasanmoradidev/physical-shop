@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileImage, CheckCircle2, XCircle, ExternalLink } from "lucide-react";
+import {
+  FileImage,
+  CheckCircle2,
+  XCircle,
+  RotateCcw,
+  ExternalLink,
+} from "lucide-react";
 
 type Props = {
   orderId: string;
@@ -25,12 +31,19 @@ export function ReceiptReviewCard({
   receiptSubmittedAt,
 }: Props) {
   const router = useRouter();
-  const [loadingAction, setLoadingAction] = useState<"APPROVE" | "REJECT" | null>(null);
+  const [loadingAction, setLoadingAction] = useState<
+    "APPROVE" | "RESUBMIT" | "CANCEL" | null
+  >(null);
 
-  async function updateStatus(newStatus: "PAID" | "PENDING", action: "APPROVE" | "REJECT") {
+  async function updateStatus(
+    newStatus: "PAID" | "PENDING" | "CANCELLED",
+    action: "APPROVE" | "RESUBMIT" | "CANCEL"
+  ) {
     if (
-      action === "REJECT" &&
-      !window.confirm("آیا از رد کردن این رسید مطمئن هستید؟ وضعیت سفارش به «در انتظار پرداخت» برمی‌گردد تا مشتری رسید جدید بفرستد.")
+      action === "CANCEL" &&
+      !window.confirm(
+        "آیا از لغو کامل این سفارش مطمئن هستید؟ سفارش لغو شده و موجودی کالاها به انبار بازگردانده می‌شود."
+      )
     ) {
       return;
     }
@@ -48,11 +61,14 @@ export function ReceiptReviewCard({
         throw new Error(data.error || "خطا در به‌روزرسانی وضعیت سفارش");
       }
 
-      toast.success(
-        action === "APPROVE"
-          ? "پرداخت تایید شد و وضعیت سفارش به «پرداخت شده» تغییر یافت."
-          : "رسید رد شد و سفارش به حالت «در انتظار پرداخت» بازگشت."
-      );
+      if (action === "APPROVE") {
+        toast.success("پرداخت تایید شد و وضعیت سفارش به «پرداخت شده» تغییر یافت.");
+      } else if (action === "RESUBMIT") {
+        toast.success("سفارش به «در انتظار پرداخت» بازگشت تا مشتری رسید جدید ارسال کند.");
+      } else {
+        toast.success("سفارش لغو شد و موجودی کالاها به انبار بازگشت.");
+      }
+
       router.refresh();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "خطایی رخ داد.");
@@ -62,7 +78,7 @@ export function ReceiptReviewCard({
   }
 
   return (
-    <Card className="border-indigo-100 shadow-sm rounded-lg overflow-hidden bg-white">
+    <Card className="border-indigo-100 shadow-sm rounded-2xl overflow-hidden bg-white">
       <CardHeader className="border-b border-indigo-50 bg-indigo-50/40 pb-4">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-base font-bold text-indigo-950 flex items-center gap-2">
@@ -88,7 +104,7 @@ export function ReceiptReviewCard({
             href={receiptImage}
             target="_blank"
             rel="noopener noreferrer"
-            className="block rounded-lg overflow-hidden border border-zinc-200 bg-zinc-50 p-2 hover:opacity-95 transition"
+            className="block rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-50 p-2 hover:opacity-95 transition"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -123,12 +139,12 @@ export function ReceiptReviewCard({
         </div>
 
         {(status === "AWAITING_VERIFICATION" || status === "PENDING") && (
-          <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
             <Button
               type="button"
               disabled={loadingAction !== null}
               onClick={() => updateStatus("PAID", "APPROVE")}
-              className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-10 flex items-center justify-center gap-1.5"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-10 flex items-center justify-center gap-1.5"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>{loadingAction === "APPROVE" ? "در حال تایید..." : "تایید پرداخت"}</span>
@@ -138,11 +154,22 @@ export function ReceiptReviewCard({
               type="button"
               variant="outline"
               disabled={loadingAction !== null}
-              onClick={() => updateStatus("PENDING", "REJECT")}
-              className="flex-1 rounded-xl border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs h-10 flex items-center justify-center gap-1.5"
+              onClick={() => updateStatus("PENDING", "RESUBMIT")}
+              className="rounded-xl border-amber-200 text-amber-700 hover:bg-amber-50 font-bold text-xs h-10 flex items-center justify-center gap-1.5"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{loadingAction === "RESUBMIT" ? "در حال ثبت..." : "درخواست رسید مجدد"}</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loadingAction !== null}
+              onClick={() => updateStatus("CANCELLED", "CANCEL")}
+              className="rounded-xl border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs h-10 flex items-center justify-center gap-1.5"
             >
               <XCircle className="h-4 w-4" />
-              <span>{loadingAction === "REJECT" ? "در حال رد..." : "رد رسید"}</span>
+              <span>{loadingAction === "CANCEL" ? "در حال لغو..." : "لغو و بازگشت انبار"}</span>
             </Button>
           </div>
         )}

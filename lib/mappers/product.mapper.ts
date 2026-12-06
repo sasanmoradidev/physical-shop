@@ -1,13 +1,17 @@
-import { Product, ProductImage, ProductVariant } from "@prisma/client";
+import {
+  Product,
+  ProductImage,
+  ProductVariant,
+  ProductSpecification,
+} from "@prisma/client";
 
-type ProductWithImages = Product & {
+type ProductWithRelations = Product & {
   images: ProductImage[];
   variants: ProductVariant[];
+  specifications?: ProductSpecification[];
 };
 
-export function serializeProduct(
-  product: ProductWithImages
-) {
+export function serializeProduct(product: ProductWithRelations) {
   return {
     id: product.id,
     title: product.title,
@@ -18,30 +22,38 @@ export function serializeProduct(
     featured: product.featured,
     isActive: product.isActive,
 
-    // فیلدهای اعشاری قیمت (تبدیل از Decimal به Number) [2]
     price: Number(product.price),
     offerPrice: product.offerPrice ? Number(product.offerPrice) : null,
 
-    // فیلدهای تاریخ تخفیف
     offerStartsAt: product.offerStartsAt,
     offerEndsAt: product.offerEndsAt,
 
     sku: product.sku ?? null,
     brandId: product.brandId ?? null,
 
-    // تصاویر محصول به همراه فیلد ترتیب (Order)
     images: product.images.map((img) => ({
       id: img.id,
       url: img.url,
       order: img.order,
     })),
 
-    variants: product.variants ? product.variants.map((v) => ({
-      id: v.id,
-      name: v.name,
-      sku: v.sku ?? "",
-      stock: v.stock,
-      price: v.price ? Number(v.price) : null,
-    })) : [],
+    variants: product.variants
+      ? product.variants.map((v) => ({
+          id: v.id,
+          name: v.name,
+          sku: v.sku ?? "",
+          stock: v.stock,
+          price: v.price ? Number(v.price) : null,
+        }))
+      : [],
+
+    specifications: product.specifications
+      ? product.specifications.map((s) => ({
+          id: s.id,
+          name: s.name,
+          value: s.value,
+          order: s.order,
+        }))
+      : [],
   };
 }

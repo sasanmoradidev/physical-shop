@@ -24,7 +24,7 @@ export function HeroSwiper({ slides }: { slides: HeroSlide[] }) {
         }
         pagination={validSlides.length > 1 ? { clickable: true } : false}
         loop={validSlides.length > 1}
-        className="w-full"
+        className="hero-swiper w-full"
       >
         {validSlides.map((slide, index) => {
           const desktopSrc = slide.image || slide.mobileImage || "";

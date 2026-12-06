@@ -137,7 +137,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
 
   if (submitted) {
     return (
-      <Card className="border-zinc-100 shadow-md rounded-lg overflow-hidden bg-white text-center max-w-lg mx-auto animate-fade-in">
+      <Card className="border-zinc-100 shadow-md rounded-3xl overflow-hidden bg-white text-center max-w-lg mx-auto animate-fade-in">
         <CardContent className="p-8 sm:p-10 flex flex-col items-center space-y-6">
           <div className="h-20 w-20 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shadow-inner">
             <CheckCircle2 className="h-10 w-10" />
@@ -150,7 +150,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
             </p>
           </div>
 
-          <div className="w-full bg-zinc-50 border border-zinc-100 p-4 rounded-lg flex items-center justify-between text-xs">
+          <div className="w-full bg-zinc-50 border border-zinc-100 p-4 rounded-2xl flex items-center justify-between text-xs">
             <span className="text-zinc-400">کد سفارش:</span>
             <span className="font-mono font-bold text-zinc-800 uppercase">
               {order.id.slice(-8)}
@@ -160,7 +160,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
           <div className="w-full flex flex-col sm:flex-row gap-3 pt-4 border-t border-zinc-100">
             <Button
               asChild
-              className="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs h-11"
+              className="w-full sm:flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-xs h-12"
             >
               <Link href={`/profile/orders/${order.id}`} className="flex items-center justify-center gap-2">
                 <ShoppingBag className="h-4 w-4" />
@@ -171,7 +171,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
             <Button
               variant="outline"
               asChild
-              className="flex-1 rounded-xl border-zinc-200 text-zinc-700 font-semibold text-xs h-11"
+              className="w-full sm:flex-1 rounded-xl border-zinc-200 text-zinc-700 font-bold text-sm sm:text-xs h-12"
             >
               <Link href="/" className="flex items-center justify-center gap-2">
                 <span>بازگشت به فروشگاه</span>
@@ -186,9 +186,8 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-      {/* سربرگ درگاه کارت به کارت */}
       <div className="text-center space-y-2">
-        <div className="mx-auto w-14 h-14 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center border border-blue-100 shadow-sm">
+        <div className="mx-auto w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center border border-blue-100 shadow-sm">
           <CreditCard className="h-7 w-7" />
         </div>
         <h1 className="text-2xl font-extrabold text-zinc-900">پرداخت کارت به کارت</h1>
@@ -198,7 +197,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
       </div>
 
       {order.status === "AWAITING_VERIFICATION" && (
-        <div className="p-4 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs flex items-start gap-2.5">
+        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs flex items-start gap-2.5">
           <Clock className="h-4 w-4 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             شما قبلاً رسید این سفارش را ارسال کرده‌اید و در حال بررسی است. در صورت نیاز می‌توانید اطلاعات یا تصویر رسید را در فرم زیر اصلاح و مجدداً ارسال کنید.
@@ -206,8 +205,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
         </div>
       )}
 
-      {/* باکس مبلغ و شماره کارت مقصد */}
-      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-3xl overflow-hidden bg-white">
         <CardContent className="p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-zinc-100">
             <div>
@@ -231,9 +229,8 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
             </div>
           </div>
 
-          {/* نمای کارت بانکی مقصد */}
           {cardInfo?.cardNumber ? (
-            <div className="rounded-lg bg-gradient-to-l from-slate-900 to-slate-800 text-white p-5 sm:p-6 space-y-5 shadow-md">
+            <div className="rounded-2xl bg-gradient-to-l from-slate-900 to-slate-800 text-white p-5 sm:p-6 space-y-5 shadow-md">
               <div className="flex items-center justify-between text-xs text-slate-300">
                 <span className="font-bold">{cardInfo.bankName || "کارت بانکی مقصد"}</span>
                 <CreditCard className="h-5 w-5 text-slate-400" />
@@ -250,7 +247,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
                 <button
                   type="button"
                   onClick={handleCopyCard}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition border border-white/15 shrink-0"
+                  className="w-full sm:w-auto min-h-10 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition border border-white/15 shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -274,7 +271,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
               )}
             </div>
           ) : (
-            <div className="p-4 rounded-lg bg-amber-50 border border-amber-100 text-amber-800 text-xs leading-relaxed">
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-100 text-amber-800 text-xs leading-relaxed">
               {cardInfo?.description ||
                 "شماره کارت مقصد هنوز در تنظیمات روش پرداخت ثبت نشده است. لطفاً با پشتیبانی تماس بگیرید."}
             </div>
@@ -288,8 +285,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
         </CardContent>
       </Card>
 
-      {/* فرم ارسال رسید (آپلود عکس و/یا ورود دستی اطلاعات) */}
-      <Card className="border-zinc-100 shadow-sm rounded-lg overflow-hidden bg-white">
+      <Card className="border-zinc-100 shadow-sm rounded-3xl overflow-hidden bg-white">
         <CardContent className="p-6">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1">
@@ -299,14 +295,13 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
               </p>
             </div>
 
-            {/* ۱. آپلود عکس رسید */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-2">
                 تصویر رسید کارت به کارت (اسکرین‌شات یا عکس فیش)
               </label>
 
               {previewUrl ? (
-                <div className="relative rounded-lg border border-zinc-200 bg-zinc-50 p-3 flex flex-col items-center gap-3">
+                <div className="relative rounded-2xl border border-zinc-200 bg-zinc-50 p-3 flex flex-col items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
@@ -314,7 +309,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
                     className="max-h-64 rounded-xl object-contain"
                   />
                   <div className="flex items-center gap-2">
-                    <label className="cursor-pointer px-3.5 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-50 text-xs font-bold text-zinc-700 inline-flex items-center gap-1.5">
+                    <label className="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-50 text-xs font-bold text-zinc-700 inline-flex items-center gap-1.5">
                       <Upload className="h-3.5 w-3.5 text-blue-600" />
                       <span>تغییر تصویر</span>
                       <input
@@ -327,7 +322,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
                     <button
                       type="button"
                       onClick={handleRemoveFile}
-                      className="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold inline-flex items-center gap-1"
+                      className="min-h-10 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
                       <span>حذف</span>
@@ -335,8 +330,8 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
                   </div>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center gap-2.5 border-2 border-dashed border-zinc-200 hover:border-blue-400 hover:bg-blue-50/20 rounded-lg p-8 cursor-pointer transition text-center">
-                  <div className="p-3 rounded-lg bg-zinc-100 text-zinc-500">
+                <label className="flex flex-col items-center justify-center gap-2.5 border-2 border-dashed border-zinc-200 hover:border-blue-400 hover:bg-blue-50/20 rounded-2xl p-8 cursor-pointer transition text-center">
+                  <div className="p-3 rounded-2xl bg-zinc-100 text-zinc-500">
                     <FileImage className="h-6 w-6" />
                   </div>
                   <div className="space-y-1">
@@ -357,7 +352,6 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
               )}
             </div>
 
-            {/* ۲. ورود دستی کد پیگیری */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-2">
                 شماره پیگیری / شماره ارجاع بانکی
@@ -372,7 +366,6 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
               />
             </div>
 
-            {/* ۳. توضیحات تکمیلی اختیاری */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 mb-2">
                 توضیحات تکمیلی (اختیاری - مثلاً ۴ رقم آخر کارت مبدا یا ساعت واریز)
@@ -382,7 +375,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="مثال: واریز از کارت به شماره پایان 4821 در ساعت 14:30"
-                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition text-xs leading-relaxed resize-none"
+                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition text-sm sm:text-xs leading-relaxed resize-none"
               />
             </div>
 
@@ -390,7 +383,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
               <Button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-12 shadow-sm"
+                className="w-full sm:flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-xs h-12 shadow-sm"
               >
                 {submitting ? "در حال ثبت اطلاعات پرداخت..." : "ثبت نهایی رسید و ارسال برای تایید"}
               </Button>
@@ -399,7 +392,7 @@ export function CardPaymentForm({ order, cardInfo }: Props) {
                 type="button"
                 variant="outline"
                 asChild
-                className="sm:w-40 rounded-xl border-zinc-200 text-zinc-600 font-semibold text-xs h-12"
+                className="w-full sm:w-44 rounded-xl border-zinc-200 text-zinc-600 font-bold text-sm sm:text-xs h-12"
               >
                 <Link href={`/profile/orders/${order.id}`}>انصراف و پیگیری بعداً</Link>
               </Button>

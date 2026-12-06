@@ -19,6 +19,7 @@ export default async function EditProductPage({ params }: Props) {
     include: {
       images: { orderBy: { order: "asc" } },
       variants: true,
+      specifications: { orderBy: { order: "asc" } },
     },
   });
 

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
-import { Tag, FileText, ChevronLeft, Home } from "lucide-react";
+import { Tag, FileText, ChevronLeft, Home, SlidersHorizontal } from "lucide-react";
 
 import { RelatedProductsSlider } from "@/components/product/related-products-slider";
 import { serializeProduct } from "@/lib/mappers/product.mapper";
@@ -63,8 +63,10 @@ export default async function ProductPage({ params }: Props) {
     where: { slug, isActive: true },
     include: {
       category: true,
+      brand: true,
       images: { orderBy: { order: "asc" } },
       variants: true,
+      specifications: { orderBy: { order: "asc" } },
     },
   });
 
@@ -107,6 +109,16 @@ export default async function ProductPage({ params }: Props) {
     image: imageUrl,
     description: product.description,
     sku: product.sku || product.id,
+    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
+    ...(product.specifications.length > 0
+      ? {
+          additionalProperty: product.specifications.map((s) => ({
+            "@type": "PropertyValue",
+            name: s.name,
+            value: s.value,
+          })),
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       url: `${baseUrl}/products/${product.slug}`,
@@ -196,12 +208,41 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="container mx-auto border-t border-zinc-100 mt-5 px-4 space-y-2">
-        <h2 className="text-md font-bold text-zinc-800 pt-5 flex items-center gap-1.5 mr-0.5">
+      {/* مشخصات فنی محصول */}
+      {product.specifications.length > 0 && (
+        <div className="container mx-auto max-w-5xl px-4 mt-6 border-t border-zinc-100 pt-8 space-y-4">
+          <h2 className="text-base font-extrabold text-zinc-900 flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-brand" />
+            <span>مشخصات محصول</span>
+          </h2>
+
+          <div className="rounded-2xl border border-zinc-100 overflow-hidden bg-white">
+            <dl className="divide-y divide-zinc-100">
+              {product.specifications.map((spec, index) => (
+                <div
+                  key={spec.id}
+                  className={`grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 px-5 py-3.5 text-xs sm:text-sm ${
+                    index % 2 === 0 ? "bg-zinc-50/60" : "bg-white"
+                  }`}
+                >
+                  <dt className="font-semibold text-zinc-500">{spec.name}</dt>
+                  <dd className="sm:col-span-2 font-bold text-zinc-800">
+                    {spec.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      )}
+
+      {/* توضیحات محصول */}
+      <div className="container mx-auto max-w-5xl border-t border-zinc-100 mt-8 px-4 pt-6 space-y-2.5">
+        <h2 className="text-base font-extrabold text-zinc-900 flex items-center gap-2">
           <FileText className="h-4 w-4 text-zinc-400" />
           <span>توضیحات محصول</span>
         </h2>
-        <p className="text-md text-zinc-500 font-medium leading-relaxed whitespace-pre-line">
+        <p className="text-sm text-zinc-500 font-medium leading-7 whitespace-pre-line">
           {product.description}
         </p>
       </div>

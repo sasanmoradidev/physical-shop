@@ -27,7 +27,7 @@ type ProductPurchaseData = {
 };
 
 export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
- const variants = product.variants ?? [];
+  const variants = product.variants ?? [];
 
   const [selectedVariant, setSelectedVariant] = useState<VariantItem | null>(
     variants.length > 0 ? variants[0] : null
@@ -52,17 +52,16 @@ export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
 
   return (
     <div className="space-y-6">
-
-      {/* 🌟 بخش انتخاب تنوع‌ها */}
-     {variants.length > 0 && (
+      {variants.length > 0 && (
         <div className="space-y-3 pt-2">
           <span className="text-xs font-bold text-zinc-700">انتخاب تنوع:</span>
           <div className="flex flex-wrap gap-2">
             {variants.map((variant) => (
               <button
                 key={variant.id}
+                type="button"
                 onClick={() => setSelectedVariant(variant)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all border ${
+                className={`min-h-10 px-4 py-2.5 rounded-xl text-xs sm:text-xs font-semibold transition-all border ${
                   selectedVariant?.id === variant.id
                     ? "border-blue-500 bg-blue-50/50 text-blue-700 ring-1 ring-blue-500 shadow-sm"
                     : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
@@ -75,7 +74,6 @@ export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
         </div>
       )}
 
-      {/* برچسب موجودی انبار */}
       <div className="pt-1">
         {activeStock > 0 ? (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-50 text-green-700 border border-green-100 rounded-lg text-[10px] font-bold">
@@ -90,8 +88,7 @@ export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
         )}
       </div>
 
-      {/* کادر فاکتور داینامیک قیمت با محاسبات تخفیف */}
-      <div className="bg-zinc-50 border border-zinc-100/60 p-4 rounded-lg flex flex-col space-y-2">
+      <div className="bg-zinc-50 border border-zinc-100/60 p-4 rounded-2xl flex flex-col space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs text-zinc-400 font-semibold">قیمت کالا:</span>
           {hasDiscount && (
@@ -108,15 +105,14 @@ export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
             </span>
           )}
           <div className="flex items-center gap-1 mt-1">
-            <span className={`text-xl font-black tracking-tight ${hasDiscount ? 'text-red-600' : 'text-zinc-950'}`}>
+            <span className={`text-xl font-black tracking-tight ${hasDiscount ? "text-red-600" : "text-zinc-950"}`}>
               {finalPrice.toLocaleString("fa-IR")}
             </span>
-            <TomanIcon className={`h-4.5 w-4.5 ${hasDiscount ? 'text-red-500' : 'text-zinc-400'}`} />
+            <TomanIcon className={`h-4.5 w-4.5 ${hasDiscount ? "text-red-500" : "text-zinc-400"}`} />
           </div>
         </div>
       </div>
 
-      {/* دکمه خرید */}
       <div className="pt-2">
         <AddToCartButton
           id={product.id}

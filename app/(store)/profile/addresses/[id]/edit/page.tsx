@@ -31,9 +31,8 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
       <div>
         <Button
           variant="link"
-          size="sm"
           asChild
-          className="px-0 text-zinc-500 hover:text-zinc-800 flex items-center gap-1.5 text-xs font-semibold transition-colors"
+          className="h-10 px-1 text-zinc-500 hover:text-zinc-800 inline-flex items-center gap-1.5 text-sm sm:text-xs font-semibold transition-colors"
         >
           <Link href={backUrl}>
             <ArrowRight className="h-4 w-4" />
@@ -42,7 +41,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
         </Button>
       </div>
 
-      <div className="bg-white border border-zinc-100 rounded-lg shadow-sm p-6 sm:p-8">
+      <div className="bg-white border border-zinc-100 rounded-3xl shadow-sm p-6 sm:p-8">
         <div className="flex items-center gap-3 mb-8 pb-5 border-b border-zinc-100">
           <div className="bg-blue-50 p-2.5 rounded-xl text-blue-600 border border-blue-100 shadow-sm">
             <MapPin className="h-5 w-5" />
@@ -63,7 +62,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
               defaultValue={address.title}
               placeholder="مثال: خانه، محل کار"
               required
-              className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-xs font-medium"
+              className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-sm sm:text-xs font-medium"
             />
           </div>
 
@@ -75,7 +74,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
                 defaultValue={address.fullName}
                 placeholder="نام گیرنده تحویل‌گیرنده"
                 required
-                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-xs font-medium"
+                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-sm sm:text-xs font-medium"
               />
             </div>
 
@@ -87,7 +86,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
                 placeholder="مثال: ۰۹۱۲۳۴۵۶۷۸۹"
                 type="tel"
                 required
-                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-xs font-medium"
+                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-sm sm:text-xs font-medium"
               />
             </div>
           </div>
@@ -100,7 +99,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
                 defaultValue={address.province}
                 placeholder="نام استان"
                 required
-                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-xs font-medium"
+                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-sm sm:text-xs font-medium"
               />
             </div>
 
@@ -111,7 +110,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
                 defaultValue={address.city}
                 placeholder="نام شهر"
                 required
-                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-xs font-medium"
+                className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-sm sm:text-xs font-medium"
               />
             </div>
           </div>
@@ -123,7 +122,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
               defaultValue={address.postalCode}
               placeholder="مثال: ۱۲۳۴۵۶۷۸۹۰"
               required
-              className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-xs font-medium"
+              className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 text-sm sm:text-xs font-medium"
             />
           </div>
 
@@ -135,15 +134,15 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
               placeholder="نام خیابان، کوچه، پلاک، طبقه و واحد..."
               required
               rows={3}
-              className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 resize-none text-xs leading-relaxed font-medium"
+              className="w-full px-4 py-3 border border-zinc-200 rounded-xl bg-zinc-50/30 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-zinc-400 resize-none text-sm sm:text-xs leading-relaxed font-medium"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-6 border-t border-zinc-100">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-6 border-t border-zinc-100">
             <Button
               variant="outline"
               asChild
-              className="px-5 py-2.5 border-zinc-200 hover:bg-zinc-50 text-zinc-600 font-semibold rounded-xl text-xs h-10 transition-all"
+              className="w-full sm:w-auto px-6 border-zinc-200 hover:bg-zinc-50 text-zinc-600 font-semibold rounded-xl text-sm sm:text-xs h-12 sm:h-10 transition-all"
             >
               <Link href={backUrl}>
                 <span>انصراف</span>
@@ -152,7 +151,7 @@ export default async function EditAddressPage({ params, searchParams }: Props) {
 
             <Button
               type="submit"
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs h-10 shadow-sm transition-all flex items-center gap-1.5"
+              className="w-full sm:w-auto px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm sm:text-xs h-12 sm:h-10 shadow-sm transition-all flex items-center justify-center gap-1.5"
             >
               <Check className="h-4 w-4" />
               <span>ذخیره تغییرات</span>
