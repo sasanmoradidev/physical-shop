@@ -41,6 +41,9 @@ export function serializeProduct(product: ProductWithRelations) {
       ? product.variants.map((v) => ({
           id: v.id,
           name: v.name,
+          size: v.size ?? "",
+          color: v.color ?? "",
+          colorCode: v.colorCode ?? "",
           sku: v.sku ?? "",
           stock: v.stock,
           price: v.price ? Number(v.price) : null,

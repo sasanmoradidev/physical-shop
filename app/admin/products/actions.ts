@@ -17,7 +17,10 @@ const MAX_SIZE = 5 * 1024 * 1024;
 
 type VariantInput = {
   id?: string;
-  name: string;
+  name?: string;
+  size?: string | null;
+  color?: string | null;
+  colorCode?: string | null;
   sku?: string | null;
   price?: number | string | null;
   stock?: number | string;
@@ -32,6 +35,38 @@ type ActionResult = {
   success: boolean;
   message?: string;
 };
+
+function normalizeVariant(v: VariantInput) {
+  const size =
+    v.size && String(v.size).trim() !== "" ? String(v.size).trim() : null;
+  const color =
+    v.color && String(v.color).trim() !== "" ? String(v.color).trim() : null;
+  const colorCode =
+    v.colorCode && String(v.colorCode).trim() !== ""
+      ? String(v.colorCode).trim()
+      : null;
+  const rawName =
+    v.name && String(v.name).trim() !== "" ? String(v.name).trim() : "";
+
+  let name = rawName;
+  if (size && color) {
+    name = `سایز ${size} - ${color}`;
+  } else if (size) {
+    name = `سایز ${size}`;
+  } else if (color) {
+    name = color;
+  }
+
+  return {
+    name: name || "تنوع",
+    size,
+    color,
+    colorCode,
+    sku: v.sku && String(v.sku).trim() !== "" ? String(v.sku).trim() : null,
+    price: v.price && Number(v.price) > 0 ? Number(v.price) : null,
+    stock: Number(v.stock) || 0,
+  };
+}
 
 function parseSpecifications(formData: FormData) {
   const raw = formData.get("specifications") as string | null;
@@ -191,12 +226,7 @@ export async function createProduct(formData: FormData): Promise<ActionResult | 
         offerStartsAt,
         offerEndsAt,
         variants: {
-          create: parsedVariants.map((v) => ({
-            name: v.name,
-            sku: v.sku && String(v.sku).trim() !== "" ? String(v.sku).trim() : null,
-            price: v.price && Number(v.price) > 0 ? Number(v.price) : null,
-            stock: Number(v.stock) || 0,
-          })),
+          create: parsedVariants.map(normalizeVariant),
         },
         ...(cleanedSpecs.length > 0
           ? {
@@ -315,12 +345,7 @@ export async function updateProduct(
       for (const v of toUpdate) {
         await tx.productVariant.update({
           where: { id: v.id },
-          data: {
-            name: v.name,
-            sku: v.sku && String(v.sku).trim() !== "" ? String(v.sku).trim() : null,
-            price: v.price && Number(v.price) > 0 ? Number(v.price) : null,
-            stock: Number(v.stock) || 0,
-          },
+          data: normalizeVariant(v),
         });
       }
 
@@ -328,10 +353,7 @@ export async function updateProduct(
         await tx.productVariant.createMany({
           data: toCreate.map((v) => ({
             productId: id,
-            name: v.name,
-            sku: v.sku && String(v.sku).trim() !== "" ? String(v.sku).trim() : null,
-            price: v.price && Number(v.price) > 0 ? Number(v.price) : null,
-            stock: Number(v.stock) || 0,
+            ...normalizeVariant(v),
           })),
         });
       }

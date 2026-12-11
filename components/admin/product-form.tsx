@@ -4,7 +4,16 @@ import { useState, useTransition } from "react";
 import { createProduct, updateProduct } from "@/app/admin/products/actions";
 import { ImageManager } from "@/components/admin/image-manager";
 import { createBrandInline } from "@/app/admin/brands/actions";
-import { Plus, X, Check, Loader2, Trash2, ArrowUp, ArrowDown } from "lucide-react";
+import {
+  Plus,
+  X,
+  Check,
+  Loader2,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  Sparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 
 type Category = {
@@ -33,6 +42,9 @@ type ProductWithImages = {
   variants?: {
     id?: string;
     name: string;
+    size?: string;
+    color?: string;
+    colorCode?: string;
     sku?: string;
     price?: number | null;
     stock: number;
@@ -53,6 +65,9 @@ type Props = {
 type VariantItem = {
   id?: string;
   name: string;
+  size: string;
+  color: string;
+  colorCode: string;
   sku?: string;
   price?: number | string | null;
   stock: number;
@@ -79,6 +94,51 @@ const CLOTHING_SPEC_PRESETS = [
   "کشور تولیدکننده",
 ];
 
+const PERSIAN_COLOR_HEX: Record<string, string> = {
+  مشکی: "#111111",
+  سیاه: "#111111",
+  سفید: "#ffffff",
+  سرمه‌ای: "#1e3a5f",
+  سرمه: "#1e3a5f",
+  آبی: "#2563eb",
+  "آبی روشن": "#60a5fa",
+  "آبی تیره": "#1d4ed8",
+  فیروزه‌ای: "#06b6d4",
+  قرمز: "#dc2626",
+  زرشکی: "#881337",
+  عنابی: "#7f1d1d",
+  سبز: "#16a34a",
+  یشمی: "#065f46",
+  زیتونی: "#4d7c0f",
+  طوسی: "#9ca3af",
+  خاکستری: "#6b7280",
+  ذغالی: "#374151",
+  دودی: "#4b5563",
+  نوک‌مدادی: "#27272a",
+  کرم: "#f5f0e1",
+  بژ: "#d6c5a3",
+  نخودی: "#e7d8b9",
+  استخوانی: "#f8f5ee",
+  قهوه‌ای: "#78350f",
+  عسلی: "#b45309",
+  شتری: "#c19a6b",
+  زرد: "#eab308",
+  خردلی: "#ca8a04",
+  نارنجی: "#ea580c",
+  بنفش: "#7c3aed",
+  یاسی: "#c4b5fd",
+  صورتی: "#ec4899",
+};
+
+function guessColorHex(colorName: string): string {
+  const clean = colorName.trim();
+  if (PERSIAN_COLOR_HEX[clean]) return PERSIAN_COLOR_HEX[clean];
+  for (const [key, hex] of Object.entries(PERSIAN_COLOR_HEX)) {
+    if (clean.includes(key)) return hex;
+  }
+  return "#52525b";
+}
+
 export default function ProductForm({ categories, brands, product }: Props) {
   const [isPending, startTransition] = useTransition();
   const isEditMode = !!product;
@@ -89,7 +149,24 @@ export default function ProductForm({ categories, brands, product }: Props) {
   const [newBrandName, setNewBrandName] = useState("");
   const [isBrandPending, setIsBrandPending] = useState(false);
 
-  const [variants, setVariants] = useState<VariantItem[]>(product?.variants || []);
+  const [variants, setVariants] = useState<VariantItem[]>(
+    (product?.variants || []).map((v) => ({
+      id: v.id,
+      name: v.name || "",
+      size: v.size || "",
+      color: v.color || "",
+      colorCode: v.colorCode || (v.color ? guessColorHex(v.color) : "#111111"),
+      sku: v.sku || "",
+      price: v.price ?? "",
+      stock: v.stock,
+    }))
+  );
+
+  // ابزار ساخت خودکار ترکیب سایز × رنگ
+  const [genSizes, setGenSizes] = useState("");
+  const [genColors, setGenColors] = useState("");
+  const [genStock, setGenStock] = useState("1");
+
   const [specifications, setSpecifications] = useState<SpecItem[]>(
     product?.specifications || []
   );
@@ -98,11 +175,100 @@ export default function ProductForm({ categories, brands, product }: Props) {
     variants.length === 0 ||
     variants.some((v) => !v.price || Number(v.price) <= 0);
 
+  function handleGenerateCombinations() {
+    const sizes = genSizes
+      .split(/[،,]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const colors = genColors
+      .split(/[،,]/)
+      .map((c) => c.trim())
+      .filter(Boolean);
+
+    if (sizes.length === 0 && colors.length === 0) {
+      toast.warning("لطفاً حداقل یک سایز یا یک رنگ وارد کنید.");
+      return;
+    }
+
+    const defaultStockNum = Math.max(0, Number(genStock) || 0);
+    const existingKeys = new Set(
+      variants.map((v) => `${v.size.trim()}__${v.color.trim()}`)
+    );
+
+    const created: VariantItem[] = [];
+
+    if (sizes.length > 0 && colors.length > 0) {
+      for (const size of sizes) {
+        for (const color of colors) {
+          const key = `${size}__${color}`;
+          if (existingKeys.has(key)) continue;
+          existingKeys.add(key);
+          created.push({
+            id: crypto.randomUUID(),
+            name: `سایز ${size} - ${color}`,
+            size,
+            color,
+            colorCode: guessColorHex(color),
+            sku: "",
+            price: "",
+            stock: defaultStockNum,
+          });
+        }
+      }
+    } else if (sizes.length > 0) {
+      for (const size of sizes) {
+        const key = `${size}__`;
+        if (existingKeys.has(key)) continue;
+        existingKeys.add(key);
+        created.push({
+          id: crypto.randomUUID(),
+          name: `سایز ${size}`,
+          size,
+          color: "",
+          colorCode: "#111111",
+          sku: "",
+          price: "",
+          stock: defaultStockNum,
+        });
+      }
+    } else {
+      for (const color of colors) {
+        const key = `__${color}`;
+        if (existingKeys.has(key)) continue;
+        existingKeys.add(key);
+        created.push({
+          id: crypto.randomUUID(),
+          name: color,
+          size: "",
+          color,
+          colorCode: guessColorHex(color),
+          sku: "",
+          price: "",
+          stock: defaultStockNum,
+        });
+      }
+    }
+
+    if (created.length === 0) {
+      toast.info("همه این ترکیب‌ها از قبل در لیست وجود دارند.");
+      return;
+    }
+
+    setVariants((prev) => [...prev, ...created]);
+    setGenSizes("");
+    setGenColors("");
+    toast.success(`${created.length.toLocaleString("fa-IR")} ترکیب جدید اضافه شد.`);
+  }
+
   function addVariantAfter(index: number) {
+    const prevRow = variants[index];
     const next = [...variants];
     next.splice(index + 1, 0, {
       id: crypto.randomUUID(),
       name: "",
+      size: prevRow?.size || "",
+      color: "",
+      colorCode: "#111111",
       sku: "",
       price: "",
       stock: 0,
@@ -175,6 +341,13 @@ export default function ProductForm({ categories, brands, product }: Props) {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    for (const v of variants) {
+      if (!v.size.trim() && !v.color.trim() && !v.name.trim()) {
+        toast.warning("برای هر تنوع باید حداقل سایز، رنگ یا عنوان وارد کنید.");
+        return;
+      }
+    }
+
     const formElement = event.currentTarget;
     const formData = new FormData(formElement);
 
@@ -242,7 +415,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
               name="slug"
               required
               defaultValue={product?.slug}
-              placeholder="iphone-15-pro"
+              placeholder="cotton-tshirt"
               className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -427,118 +600,278 @@ export default function ProductForm({ categories, brands, product }: Props) {
         </div>
       </section>
 
-      <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-800">تنوع‌های محصول (رنگ، گارانتی، سایز)</h2>
+      {/* بخش تنوع‌های مرکب محصول (سایز × رنگ) */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-800">
+              تنوع‌های محصول (سایز و رنگ)
+            </h2>
+            <p className="text-[11px] text-zinc-400">
+              در صفحه محصول ابتدا سایز انتخاب می‌شود و سپس رنگ‌های همان سایز نمایش داده می‌شوند.
+            </p>
+          </div>
           <button
             type="button"
             onClick={() =>
               setVariants([
                 ...variants,
-                { id: crypto.randomUUID(), name: "", sku: "", price: "", stock: 0 },
+                {
+                  id: crypto.randomUUID(),
+                  name: "",
+                  size: "",
+                  color: "",
+                  colorCode: "#111111",
+                  sku: "",
+                  price: "",
+                  stock: 0,
+                },
               ])
             }
             className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
           >
             <Plus className="h-4 w-4" />
-            <span>افزودن تنوع جدید</span>
+            <span>افزودن ردیف دستی</span>
           </button>
+        </div>
+
+        {/* ابزار ساخت خودکار ترکیب‌ها (مثل ووکامرس) */}
+        <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-3">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-blue-700">
+            <Sparkles className="h-4 w-4" />
+            <span>ساخت خودکار ترکیب سایز و رنگ</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div className="md:col-span-4">
+              <label className="block text-[10px] font-bold text-zinc-600 mb-1">
+                سایزها (با کاما جدا کنید)
+              </label>
+              <input
+                type="text"
+                value={genSizes}
+                onChange={(e) => setGenSizes(e.target.value)}
+                placeholder="مثال: M, L, XL, XXL"
+                className="w-full border border-blue-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-4">
+              <label className="block text-[10px] font-bold text-zinc-600 mb-1">
+                رنگ‌ها (با کاما جدا کنید)
+              </label>
+              <input
+                type="text"
+                value={genColors}
+                onChange={(e) => setGenColors(e.target.value)}
+                placeholder="مثال: مشکی، سفید، سرمه‌ای"
+                className="w-full border border-blue-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-[10px] font-bold text-zinc-600 mb-1">
+                موجودی پیش‌فرض
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={genStock}
+                onChange={(e) => setGenStock(e.target.value)}
+                className="w-full border border-blue-200 rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <button
+                type="button"
+                onClick={handleGenerateCombinations}
+                className="w-full h-[38px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+              >
+                ساخت ترکیب‌ها
+              </button>
+            </div>
+          </div>
         </div>
 
         {variants.length === 0 ? (
           <div className="border border-dashed border-zinc-200 rounded-2xl p-6 text-center text-xs text-zinc-400 bg-zinc-50/50">
-            این محصول در حال حاضر ساده است. برای اضافه کردن رنگ یا سایز، روی «افزودن تنوع جدید» کلیک کنید.
+            این محصول در حال حاضر ساده است. از کادر بالا ترکیب سایز و رنگ بسازید یا دستی اضافه کنید.
           </div>
         ) : (
           <div className="space-y-3">
-            {variants.map((variant, index) => (
-              <div
-                key={variant.id || index}
-                className="flex flex-col sm:flex-row gap-3 items-end bg-zinc-50 border border-zinc-200 p-4 rounded-2xl animate-fade-in"
-              >
-                <div className="flex-1 w-full">
-                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">عنوان (مثال: رنگ مشکی)</label>
-                  <input
-                    required
-                    value={variant.name}
-                    onChange={(e) => {
-                      const newVars = [...variants];
-                      newVars[index] = { ...newVars[index], name: e.target.value };
-                      setVariants(newVars);
-                    }}
-                    className="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
-                  />
+            {variants.map((variant, index) => {
+              const isLegacyNamed =
+                !variant.size.trim() &&
+                !variant.color.trim() &&
+                Boolean(variant.name.trim());
+
+              return (
+                <div
+                  key={variant.id || index}
+                  className="flex flex-col lg:flex-row gap-3 items-end bg-zinc-50 border border-zinc-200 p-4 rounded-2xl animate-fade-in"
+                >
+                  {isLegacyNamed ? (
+                    <div className="flex-1 w-full">
+                      <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                        عنوان تنوع (تک‌بعدی)
+                      </label>
+                      <input
+                        value={variant.name}
+                        onChange={(e) => {
+                          const next = [...variants];
+                          next[index] = { ...next[index], name: e.target.value };
+                          setVariants(next);
+                        }}
+                        className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                      />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="w-full lg:w-28">
+                        <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                          سایز
+                        </label>
+                        <input
+                          value={variant.size}
+                          placeholder="مثال: L"
+                          onChange={(e) => {
+                            const next = [...variants];
+                            next[index] = { ...next[index], size: e.target.value };
+                            setVariants(next);
+                          }}
+                          className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none font-bold"
+                        />
+                      </div>
+
+                      <div className="flex-1 w-full flex gap-2 items-end">
+                        <div className="flex-1">
+                          <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                            نام رنگ
+                          </label>
+                          <input
+                            value={variant.color}
+                            placeholder="مثال: مشکی"
+                            onChange={(e) => {
+                              const newColor = e.target.value;
+                              const next = [...variants];
+                              next[index] = {
+                                ...next[index],
+                                color: newColor,
+                                colorCode: guessColorHex(newColor),
+                              };
+                              setVariants(next);
+                            }}
+                            className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none font-semibold"
+                          />
+                        </div>
+
+                        <div className="shrink-0">
+                          <label className="block text-[10px] font-bold text-zinc-500 mb-1 text-center">
+                            رنگ
+                          </label>
+                          <input
+                            type="color"
+                            value={variant.colorCode || "#111111"}
+                            onChange={(e) => {
+                              const next = [...variants];
+                              next[index] = {
+                                ...next[index],
+                                colorCode: e.target.value,
+                              };
+                              setVariants(next);
+                            }}
+                            title="انتخاب کد رنگ"
+                            className="h-[38px] w-10 rounded-xl border border-zinc-200 bg-white p-1 cursor-pointer"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="w-full lg:w-28">
+                    <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                      کد (SKU)
+                    </label>
+                    <input
+                      value={variant.sku || ""}
+                      onChange={(e) => {
+                        const next = [...variants];
+                        next[index] = { ...next[index], sku: e.target.value };
+                        setVariants(next);
+                      }}
+                      className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                    />
+                  </div>
+
+                  <div className="w-full lg:w-32">
+                    <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                      قیمت مجزا (تومان)
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="قیمت پایه"
+                      value={variant.price ?? ""}
+                      onChange={(e) => {
+                        const next = [...variants];
+                        next[index] = { ...next[index], price: e.target.value };
+                        setVariants(next);
+                      }}
+                      className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none placeholder:text-[10px]"
+                    />
+                  </div>
+
+                  <div className="w-full lg:w-24">
+                    <label className="block text-[10px] font-bold text-zinc-500 mb-1">
+                      موجودی
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={0}
+                      value={variant.stock}
+                      onChange={(e) => {
+                        const next = [...variants];
+                        next[index] = {
+                          ...next[index],
+                          stock: Number(e.target.value),
+                        };
+                        setVariants(next);
+                      }}
+                      className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none font-bold"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => addVariantAfter(index)}
+                      className="bg-blue-50 text-blue-600 p-2.5 rounded-xl hover:bg-blue-100 transition border border-blue-100"
+                      title="افزودن ردیف بعدی"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = [...variants];
+                        next.splice(index, 1);
+                        setVariants(next);
+                      }}
+                      className="bg-red-50 text-red-500 p-2.5 rounded-xl hover:bg-red-100 transition border border-red-100"
+                      title="حذف تنوع"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
-                <div className="w-full sm:w-28">
-                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">کد (SKU)</label>
-                  <input
-                    value={variant.sku || ""}
-                    onChange={(e) => {
-                      const newVars = [...variants];
-                      newVars[index] = { ...newVars[index], sku: e.target.value };
-                      setVariants(newVars);
-                    }}
-                    className="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
-                  />
-                </div>
-                <div className="w-full sm:w-32">
-                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">قیمت مجزا (تومان)</label>
-                  <input
-                    type="number"
-                    placeholder="قیمت پایه"
-                    value={variant.price ?? ""}
-                    onChange={(e) => {
-                      const newVars = [...variants];
-                      newVars[index] = { ...newVars[index], price: e.target.value };
-                      setVariants(newVars);
-                    }}
-                    className="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none placeholder:text-[10px]"
-                  />
-                </div>
-                <div className="w-full sm:w-24">
-                  <label className="block text-[10px] font-bold text-zinc-500 mb-1">موجودی</label>
-                  <input
-                    type="number"
-                    required
-                    min={0}
-                    value={variant.stock}
-                    onChange={(e) => {
-                      const newVars = [...variants];
-                      newVars[index] = { ...newVars[index], stock: Number(e.target.value) };
-                      setVariants(newVars);
-                    }}
-                    className="w-full border rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
-                  />
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => addVariantAfter(index)}
-                    className="bg-blue-50 text-blue-600 p-2.5 rounded-xl hover:bg-blue-100 transition border border-blue-100"
-                    title="افزودن تنوع بعدی"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const newVars = [...variants];
-                      newVars.splice(index, 1);
-                      setVariants(newVars);
-                    }}
-                    className="bg-red-50 text-red-500 p-2.5 rounded-xl hover:bg-red-100 transition border border-red-100"
-                    title="حذف تنوع"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
 
-      {/* بخش مشخصات محصول (ویژگی‌های جدولی) */}
+      {/* بخش مشخصات محصول */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -562,7 +895,6 @@ export default function ProductForm({ categories, brands, product }: Props) {
           </button>
         </div>
 
-        {/* دکمه‌های افزودن سریع مشخصات پرکاربرد پوشاک */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] text-zinc-400 font-semibold ml-1">افزودن سریع:</span>
           {CLOTHING_SPEC_PRESETS.map((preset) => {

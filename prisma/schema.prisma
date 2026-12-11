@@ -84,15 +84,16 @@ model ProductVariant {
   id         String      @id @default(cuid())
   productId  String
   product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
-  name       String      // مثال: "رنگ مشکی - سایز XL" یا "گارانتی ۱۸ ماهه"
-  sku        String?     @unique // کد اختصاصی این تنوع برای انبارداری
-  
-  price      Decimal?    @db.Decimal(12, 0) // قیمت اختصاصی (اگر خالی بود، قیمت اصلی محصول لحاظ می‌شود)
-  stock      Int         @default(0) // موجودی مستقل این تنوع
-  
-  colorCode  String?     // (اختیاری) کد رنگ مثل "#000000" برای نمایش دایره رنگی در سایت
-  
+
+  name       String      // نام نمایشی ترکیبی (مثلاً: "سایز L - مشکی")
+  size       String?     // سایز (مثلاً: "M", "L", "XL", "42")
+  color      String?     // نام رنگ (مثلاً: "مشکی", "سفید")
+  colorCode  String?     // کد رنگ مثل "#000000" برای دایره رنگی در سایت
+
+  sku        String?     @unique
+  price      Decimal?    @db.Decimal(12, 0)
+  stock      Int         @default(0)
+
   orderItems OrderItem[]
 }
 

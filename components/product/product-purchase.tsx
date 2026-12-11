@@ -24,6 +24,9 @@ import {
 type VariantItem = {
   id: string;
   name: string;
+  size?: string | null;
+  color?: string | null;
+  colorCode?: string | null;
   price?: number | null;
   stock: number;
 };
@@ -69,10 +72,59 @@ export function ProductPurchase({
   const variants = product.variants ?? [];
   const specifications = product.specifications ?? [];
 
+  // پیش‌فرض: اولین تنوعِ موجود انتخاب می‌شود (اگر همه ناموجود بودند، اولین تنوع)
   const [selectedVariant, setSelectedVariant] = useState<VariantItem | null>(
-    variants.length > 0 ? variants[0] : null
+    () => variants.find((v) => v.stock > 0) ?? variants[0] ?? null
   );
   const [liked, setLiked] = useState(false);
+
+  const hasSizes = variants.some((v) => Boolean(v.size?.trim()));
+  const hasColors = variants.some((v) => Boolean(v.color?.trim()));
+
+  const uniqueSizes = hasSizes
+    ? Array.from(
+        new Set(
+          variants
+            .map((v) => v.size?.trim())
+            .filter((s): s is string => Boolean(s))
+        )
+      )
+    : [];
+
+  const selectedSize = selectedVariant?.size?.trim() || "";
+  const selectedColor = selectedVariant?.color?.trim() || "";
+
+  // رنگ‌های مربوط به سایز انتخاب‌شده
+  const colorsForSelectedSize =
+    hasSizes && hasColors
+      ? variants.filter(
+          (v) => v.size?.trim() === selectedSize && Boolean(v.color?.trim())
+        )
+      : [];
+
+  function handleSelectSize(size: string) {
+    const matching = variants.filter((v) => v.size?.trim() === size);
+    if (matching.length === 0) return;
+
+    // اولویت ۱: حفظ همان رنگ فعلی اگر در سایز جدید موجود است
+    const sameColorInStock = matching.find(
+      (v) => selectedColor && v.color?.trim() === selectedColor && v.stock > 0
+    );
+    if (sameColorInStock) {
+      setSelectedVariant(sameColorInStock);
+      return;
+    }
+
+    // اولویت ۲: اولین رنگ موجود در سایز جدید
+    const firstInStock = matching.find((v) => v.stock > 0);
+    if (firstInStock) {
+      setSelectedVariant(firstInStock);
+      return;
+    }
+
+    // اولویت ۳: اگر همه رنگ‌های این سایز ناموجود بودند، اولین گزینه را انتخاب کن
+    setSelectedVariant(matching[0]);
+  }
 
   const basePrice = selectedVariant?.price
     ? Number(selectedVariant.price)
@@ -98,7 +150,7 @@ export function ProductPurchase({
         await navigator.share({ title: product.title, url });
         return;
       } catch {
-        // در صورت انصراف کاربر، ادامه نده
+        // انصراف کاربر
       }
     }
     try {
@@ -111,7 +163,7 @@ export function ProductPurchase({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
-      {/* ستون وسط (مشخصات، عنوان، تنوع‌ها و کارت‌های ویژگی) */}
+      {/* ستون وسط */}
       <div className="md:col-span-7 space-y-6">
         <div className="space-y-2 border-b border-zinc-100 pb-5">
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-blue-600">
@@ -134,56 +186,204 @@ export function ProductPurchase({
           </h1>
 
           {product.sku && (
-            <p
-              dir="ltr"
-              className="text-xs font-mono text-zinc-400 text-right"
-            >
+            <p dir="ltr" className="text-xs font-mono text-zinc-400 text-right">
               SKU: {product.sku}
             </p>
           )}
         </div>
 
-        {/* بخش انتخاب تنوع‌ها */}
+        {/* بخش هوشمند تنوع‌ها */}
         {variants.length > 0 && (
-          <div className="space-y-3 pb-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800">
-              <span>انتخاب تنوع:</span>
-              <span className="text-brand">{selectedVariant?.name}</span>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              {variants.map((variant) => {
-                const isSelected = selectedVariant?.id === variant.id;
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    onClick={() => setSelectedVariant(variant)}
-                    className={`min-h-10 px-4 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
-                      isSelected
-                        ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
-                        : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
-                    }`}
-                  >
-                    <span
-                      className={`h-3.5 w-3.5 rounded-full border flex items-center justify-center ${
-                        isSelected
-                          ? "border-brand bg-brand"
-                          : "border-zinc-300 bg-zinc-100"
-                      }`}
-                    >
-                      {isSelected && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+          <div className="space-y-5 pb-2">
+            {/* حالت ۱: محصول مرکب (سایز + رنگ) */}
+            {hasSizes && hasColors && (
+              <>
+                {/* ردیف ۱: انتخاب سایز */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800">
+                    <span>سایز:</span>
+                    <span className="text-brand">{selectedSize}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {uniqueSizes.map((size) => {
+                      const isSelected = selectedSize === size;
+                      const sizeHasStock = variants.some(
+                        (v) => v.size?.trim() === size && v.stock > 0
+                      );
+
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => handleSelectSize(size)}
+                          className={`min-h-10 min-w-12 px-4 py-2 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${
+                            isSelected
+                              ? "border-brand bg-brand-soft/70 text-brand ring-1 ring-brand shadow-2xs"
+                              : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
+                          } ${
+                            !sizeHasStock
+                              ? "opacity-45 border-dashed line-through"
+                              : ""
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* ردیف ۲: رنگ‌های موجود برای سایز انتخاب‌شده */}
+                {colorsForSelectedSize.length > 0 && (
+                  <div className="space-y-2.5 animate-fade-in">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800">
+                      <span>رنگ:</span>
+                      <span className="text-brand">{selectedColor}</span>
+                      {selectedVariant && selectedVariant.stock <= 0 && (
+                        <span className="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">
+                          ناموجود
+                        </span>
                       )}
-                    </span>
-                    <span>{variant.name}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                      {colorsForSelectedSize.map((variant) => {
+                        const isSelected = selectedVariant?.id === variant.id;
+                        const isOutOfStock = variant.stock <= 0;
+
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            onClick={() => setSelectedVariant(variant)}
+                            className={`min-h-10 px-3.5 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
+                              isSelected
+                                ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
+                                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                            } ${
+                              isOutOfStock
+                                ? "opacity-45 border-dashed"
+                                : ""
+                            }`}
+                          >
+                            <span
+                              className="h-4 w-4 rounded-full border border-zinc-300 shrink-0 shadow-inner"
+                              style={{
+                                backgroundColor: variant.colorCode || "#d4d4d8",
+                              }}
+                            />
+                            <span className={isOutOfStock ? "line-through" : ""}>
+                              {variant.color}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* حالت ۲: فقط سایز (بدون رنگ) */}
+            {hasSizes && !hasColors && (
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800">
+                  <span>انتخاب سایز:</span>
+                  <span className="text-brand">{selectedSize}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {variants.map((variant) => {
+                    const isSelected = selectedVariant?.id === variant.id;
+                    const isOutOfStock = variant.stock <= 0;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        onClick={() => setSelectedVariant(variant)}
+                        className={`min-h-10 min-w-12 px-4 py-2 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${
+                          isSelected
+                            ? "border-brand bg-brand-soft/70 text-brand ring-1 ring-brand shadow-2xs"
+                            : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
+                        } ${isOutOfStock ? "opacity-45 border-dashed line-through" : ""}`}
+                      >
+                        {variant.size || variant.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* حالت ۳: فقط رنگ (بدون سایز) */}
+            {!hasSizes && hasColors && (
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800">
+                  <span>انتخاب رنگ:</span>
+                  <span className="text-brand">{selectedColor}</span>
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  {variants.map((variant) => {
+                    const isSelected = selectedVariant?.id === variant.id;
+                    const isOutOfStock = variant.stock <= 0;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        onClick={() => setSelectedVariant(variant)}
+                        className={`min-h-10 px-3.5 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
+                          isSelected
+                            ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
+                            : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                        } ${isOutOfStock ? "opacity-45 border-dashed" : ""}`}
+                      >
+                        <span
+                          className="h-4 w-4 rounded-full border border-zinc-300 shrink-0 shadow-inner"
+                          style={{
+                            backgroundColor: variant.colorCode || "#d4d4d8",
+                          }}
+                        />
+                        <span className={isOutOfStock ? "line-through" : ""}>
+                          {variant.color || variant.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* حالت ۴: تنوع‌های ساده قدیمی (فقط name) */}
+            {!hasSizes && !hasColors && (
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800">
+                  <span>انتخاب تنوع:</span>
+                  <span className="text-brand">{selectedVariant?.name}</span>
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  {variants.map((variant) => {
+                    const isSelected = selectedVariant?.id === variant.id;
+                    const isOutOfStock = variant.stock <= 0;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        onClick={() => setSelectedVariant(variant)}
+                        className={`min-h-10 px-4 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
+                          isSelected
+                            ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
+                            : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
+                        } ${isOutOfStock ? "opacity-45 border-dashed line-through" : ""}`}
+                      >
+                        <span>{variant.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {/* کارت‌های ویژگی‌های محصول در ستون وسط */}
+        {/* کارت‌های ویژگی‌های محصول */}
         {specifications.length > 0 && (
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
@@ -222,7 +422,7 @@ export function ProductPurchase({
       {/* ستون چپ (باکس خرید) */}
       <div className="md:col-span-5 space-y-3 lg:sticky lg:top-28">
         <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-xs space-y-5">
-          {/* ردیف ۱: مشاوره رایگان انتخاب سایز و استایل */}
+          {/* مشاوره انتخاب سایز و استایل */}
           <a
             href={`tel:${supportPhone}`}
             className="group flex items-center justify-between pb-4 border-b border-zinc-100"
@@ -316,7 +516,7 @@ export function ProductPurchase({
             </div>
           </div>
 
-          {/* دکمه هوشمند افزودن به سبد / کم و زیاد کردن تعداد */}
+          {/* دکمه افزودن به سبد / کم و زیاد کردن تعداد */}
           <AddToCartButton
             id={product.id}
             title={
@@ -332,14 +532,16 @@ export function ProductPurchase({
           />
         </div>
 
-        {/* دکمه‌های مورد علاقه و اشتراک‌گذاری زیر باکس خرید */}
+        {/* دکمه‌های مورد علاقه و اشتراک‌گذاری */}
         <div className="grid grid-cols-2 divide-x divide-x-reverse divide-zinc-200 pt-1 text-xs font-bold text-zinc-500">
           <button
             type="button"
             onClick={() => {
               setLiked(!liked);
               toast.success(
-                !liked ? "به لیست علاقه‌مندی اضافه شد." : "از علاقه‌مندی‌ها برداشته شد."
+                !liked
+                  ? "به لیست علاقه‌مندی اضافه شد."
+                  : "از علاقه‌مندی‌ها برداشته شد."
               );
             }}
             className="flex items-center justify-center gap-2 py-2 hover:text-zinc-900 transition cursor-pointer"
