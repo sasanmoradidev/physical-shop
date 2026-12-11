@@ -93,38 +93,6 @@ export async function updateUser(
   redirect("/admin/users");
 }
 
-export async function toggleUserRole(id: string): Promise<ActionResult> {
-  const admin = await requirePermission("MANAGE_USERS");
-
-  if (admin.id === id) {
-    return {
-      success: false,
-      message: "شما نمی‌توانید نقش مدیریت خودتان را تغییر دهید.",
-    };
-  }
-
-  const user = await prisma.user.findUnique({ where: { id } });
-  if (!user) {
-    return { success: false, message: "کاربر یافت نشد." };
-  }
-
-  const newRole = user.role === "ADMIN" ? "USER" : "ADMIN";
-
-  await prisma.user.update({
-    where: { id },
-    data: { role: newRole },
-  });
-
-  revalidatePath("/admin/users");
-  return {
-    success: true,
-    message:
-      newRole === "ADMIN"
-        ? "کاربر به مدیر سایت ارتقا یافت."
-        : "دسترسی مدیریت از کاربر گرفته شد.",
-  };
-}
-
 export async function deleteUser(id: string): Promise<ActionResult> {
   const admin = await requirePermission("MANAGE_USERS");
 

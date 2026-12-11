@@ -78,7 +78,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
     <div className="container mx-auto py-8 px-4 space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-zinc-100">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-lg text-zinc-700 shadow-sm">
+          <div className="p-3 bg-zinc-50 border border-zinc-100 rounded-2xl text-zinc-700 shadow-sm">
             <ShoppingBag className="h-6 w-6" />
           </div>
           <div>
@@ -124,21 +124,30 @@ export default async function AdminProductsPage({ searchParams }: Props) {
             return (
               <Card
                 key={product.id}
-                className="border-zinc-100 shadow-sm rounded-lg overflow-hidden hover:shadow-md transition duration-200 flex flex-col justify-between bg-white"
+                className="border-zinc-100 shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition duration-200 flex flex-col justify-between bg-white"
               >
                 <div>
-                  <div className="relative aspect-square bg-zinc-50 border-b border-zinc-50 flex items-center justify-center overflow-hidden">
+                  <div className="group relative aspect-square w-full bg-zinc-50 border-b border-zinc-50 flex items-center justify-center overflow-hidden">
                     <Image
                       src={imageUrl}
                       alt={product.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 250px"
-                      className={`object-contain p-5 transition-all duration-300 ${
+                      className={`object-contain p-5 transition-all duration-300 group-hover:scale-105 ${
                         !product.isActive ? "opacity-40 grayscale" : ""
                       }`}
                     />
 
-                    <div className="absolute top-3.5 right-3.5 flex flex-col gap-1.5">
+                    <Link
+                      href={`/products/${product.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`مشاهده ${product.title}`}
+                      title="مشاهده محصول در فروشگاه"
+                      className="absolute inset-0 z-10"
+                    />
+
+                    <div className="absolute top-3.5 right-3.5 z-20 pointer-events-none flex flex-col gap-1.5">
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold shadow-sm ${
                           isOutOfStock
@@ -151,7 +160,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     </div>
 
                     {!product.isActive && (
-                      <div className="absolute top-3.5 left-3.5">
+                      <div className="absolute top-3.5 left-3.5 z-20 pointer-events-none">
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-bold bg-zinc-800 text-zinc-50 border border-zinc-900 shadow-sm">
                           غیرفعال
                         </span>

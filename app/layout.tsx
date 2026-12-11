@@ -52,7 +52,7 @@ export default function RootLayout({
     <html lang="fa" dir="rtl" className="font-vazirmatn">
       <body>
         {children}
-        <Toaster dir="rtl" position="top-center" richColors closeButton />
+        <Toaster dir="rtl" position="top-center" richColors closeButton duration={2500} />
       </body>
     </html>
   );
