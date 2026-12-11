@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
-import { Tag, FileText, ChevronLeft, Home, SlidersHorizontal } from "lucide-react";
+import { FileText, ChevronLeft, Home, SlidersHorizontal } from "lucide-react";
 
 import { RelatedProductsSlider } from "@/components/product/related-products-slider";
 import { serializeProduct } from "@/lib/mappers/product.mapper";
@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const { slug } = await params;
+  const [{ slug }, siteConfig] = await Promise.all([params, getSiteConfig()]);
 
   const product = await prisma.product.findFirst({
     where: { slug, isActive: true },
@@ -112,12 +112,12 @@ export default async function ProductPage({ params }: Props) {
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
     ...(product.specifications.length > 0
       ? {
-          additionalProperty: product.specifications.map((s) => ({
-            "@type": "PropertyValue",
-            name: s.name,
-            value: s.value,
-          })),
-        }
+        additionalProperty: product.specifications.map((s) => ({
+          "@type": "PropertyValue",
+          name: s.name,
+          value: s.value,
+        })),
+      }
       : {}),
     offers: {
       "@type": "Offer",
@@ -167,53 +167,69 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <div className="container mx-auto py-8 px-4 max-w-5xl animate-fade-in">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
-          <ProductGallery images={product.images} productTitle={product.title} />
-
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-bold border border-blue-100/50">
-              <Tag className="h-3 w-3" />
-              <span>{product.category.name}</span>
+      <div className="container mx-auto py-6 px-4 animate-fade-in space-y-5">
+        {/* نوار بالای صفحه: مسیر راهنما (Breadcrumb) + بنر آبی «این کالا را در ۴ قسط بخرید» */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center rounded-xl bg-[#008bff] text-white px-4 py-2 text-xs font-bold shadow-xs select-none">
+            <span className="font-black tracking-tight pl-3 border-l border-white/25 leading-4 text-left">
+              Snapp!
+              <br />
+              Pay
             </span>
+            <span className="pr-3">این کالا را در ۴ قسط بخرید</span>
+          </div>
 
-            <nav className="flex items-center gap-1.5 text-[11px] text-zinc-500 mb-6 font-medium bg-zinc-50/50 w-fit px-3 py-1.5 rounded-xl border border-zinc-100">
-              <Link href="/" className="hover:text-blue-600 transition flex items-center gap-1">
-                <Home className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">خانه</span>
-              </Link>
-              <ChevronLeft className="w-3.5 h-3.5 text-zinc-300" />
-              <Link href="/products" className="hover:text-blue-600 transition">
-                محصولات
-              </Link>
-              <ChevronLeft className="w-3.5 h-3.5 text-zinc-300" />
-              <Link
-                href={`/products?category=${product.category.slug}`}
-                className="hover:text-blue-600 transition truncate max-w-[80px] sm:max-w-none"
-              >
-                {product.category.name}
-              </Link>
-              <ChevronLeft className="w-3.5 h-3.5 text-zinc-300" />
-              <span className="text-zinc-800 font-bold truncate max-w-[120px] sm:max-w-[200px]">
-                {product.title}
-              </span>
-            </nav>
-
-            <h1 className="text-xl md:text-2xl font-bold text-zinc-900 tracking-tight leading-8">
+          <nav className="flex items-center gap-1.5 text-[11px] text-zinc-500 font-medium bg-zinc-50/70 px-3 py-2 rounded-xl border border-zinc-100">
+            <Link href="/" className="hover:text-blue-600 transition flex items-center gap-1">
+              <Home className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">خانه</span>
+            </Link>
+            <ChevronLeft className="w-3.5 h-3.5 text-zinc-300" />
+            <Link href="/products" className="hover:text-blue-600 transition">
+              محصولات
+            </Link>
+            <ChevronLeft className="w-3.5 h-3.5 text-zinc-300" />
+            <Link
+              href={`/products?category=${product.category.slug}`}
+              className="hover:text-blue-600 transition truncate max-w-[100px] sm:max-w-none"
+            >
+              {product.category.name}
+            </Link>
+            <ChevronLeft className="w-3.5 h-3.5 text-zinc-300" />
+            <span className="text-zinc-800 font-bold truncate max-w-[140px] sm:max-w-[220px]">
               {product.title}
-            </h1>
+            </span>
+          </nav>
+        </div>
 
-            <ProductPurchase product={safeProduct} />
+        {/* چیدمان ۳ ستونه اصلی: ستون ۱ گالری (۴ واحد) + ستون ۲ و ۳ اطلاعات و باکس خرید (۸ واحد) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+          <div className="lg:col-span-4">
+            <ProductGallery images={product.images} productTitle={product.title} />
+          </div>
+
+          <div className="lg:col-span-8">
+            <ProductPurchase
+              product={safeProduct}
+              categoryName={product.category.name}
+              categorySlug={product.category.slug}
+              brandName={product.brand?.name}
+              supportPhone={siteConfig.phone}
+              supportPhoneDisplay={siteConfig.phoneDisplay}
+            />
           </div>
         </div>
       </div>
 
-      {/* مشخصات فنی محصول */}
+      {/* جدول کامل مشخصات فنی محصول */}
       {product.specifications.length > 0 && (
-        <div className="container mx-auto max-w-5xl px-4 mt-6 border-t border-zinc-100 pt-8 space-y-4">
+        <div
+          id="product-specs"
+          className="container mx-auto px-4 mt-10 border-t border-zinc-100 pt-8 space-y-4 scroll-mt-24"
+        >
           <h2 className="text-base font-extrabold text-zinc-900 flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-brand" />
-            <span>مشخصات محصول</span>
+            <span>مشخصات کامل محصول</span>
           </h2>
 
           <div className="rounded-2xl border border-zinc-100 overflow-hidden bg-white">
@@ -221,12 +237,11 @@ export default async function ProductPage({ params }: Props) {
               {product.specifications.map((spec, index) => (
                 <div
                   key={spec.id}
-                  className={`grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 px-5 py-3.5 text-xs sm:text-sm ${
-                    index % 2 === 0 ? "bg-zinc-50/60" : "bg-white"
-                  }`}
+                  className={`grid grid-cols-1 sm:grid-cols-4 gap-1 sm:gap-4 px-5 py-3.5 text-xs sm:text-sm ${index % 2 === 0 ? "bg-zinc-50/60" : "bg-white"
+                    }`}
                 >
                   <dt className="font-semibold text-zinc-500">{spec.name}</dt>
-                  <dd className="sm:col-span-2 font-bold text-zinc-800">
+                  <dd className="sm:col-span-3 font-bold text-zinc-800">
                     {spec.value}
                   </dd>
                 </div>
@@ -237,7 +252,7 @@ export default async function ProductPage({ params }: Props) {
       )}
 
       {/* توضیحات محصول */}
-      <div className="container mx-auto max-w-5xl border-t border-zinc-100 mt-8 px-4 pt-6 space-y-2.5">
+      <div className="container mx-auto border-t border-zinc-100 mt-8 px-4 pt-6 space-y-2.5">
         <h2 className="text-base font-extrabold text-zinc-900 flex items-center gap-2">
           <FileText className="h-4 w-4 text-zinc-400" />
           <span>توضیحات محصول</span>

@@ -1,10 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { TomanIcon } from "@/components/ui/toman-icon";
-import { CheckCircle2, AlertTriangle } from "lucide-react";
-import { hasActiveOffer, getFinalPrice, getDiscountPercent } from "@/lib/product-price";
+import {
+  ShieldCheck,
+  Truck,
+  Zap,
+  PackageCheck,
+  ChevronLeft,
+  Share2,
+  Heart,
+  Headphones,
+} from "lucide-react";
+import {
+  hasActiveOffer,
+  getFinalPrice,
+  getDiscountPercent,
+} from "@/lib/product-price";
 
 type VariantItem = {
   id: string;
@@ -13,10 +28,17 @@ type VariantItem = {
   stock: number;
 };
 
+type SpecItem = {
+  id: string;
+  name: string;
+  value: string;
+};
+
 type ProductPurchaseData = {
   id: string;
   title: string;
   slug: string;
+  sku?: string | null;
   price: number;
   offerPrice?: number | null;
   offerStartsAt?: Date | string | null;
@@ -24,14 +46,33 @@ type ProductPurchaseData = {
   stock: number;
   images?: { url: string }[];
   variants?: VariantItem[];
+  specifications?: SpecItem[];
 };
 
-export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
+type Props = {
+  product: ProductPurchaseData;
+  categoryName: string;
+  categorySlug: string;
+  brandName?: string | null;
+  supportPhone?: string;
+  supportPhoneDisplay?: string;
+};
+
+export function ProductPurchase({
+  product,
+  categoryName,
+  categorySlug,
+  brandName,
+  supportPhone = "02188888888",
+  supportPhoneDisplay = "۰۲۱-۸۸۸۸۸۸۸۸",
+}: Props) {
   const variants = product.variants ?? [];
+  const specifications = product.specifications ?? [];
 
   const [selectedVariant, setSelectedVariant] = useState<VariantItem | null>(
     variants.length > 0 ? variants[0] : null
   );
+  const [liked, setLiked] = useState(false);
 
   const basePrice = selectedVariant?.price
     ? Number(selectedVariant.price)
@@ -50,79 +91,276 @@ export function ProductPurchase({ product }: { product: ProductPurchaseData }) {
   const finalPrice = getFinalPrice(priceProps);
   const discountPercent = getDiscountPercent(priceProps);
 
-  return (
-    <div className="space-y-6">
-      {variants.length > 0 && (
-        <div className="space-y-3 pt-2">
-          <span className="text-xs font-bold text-zinc-700">انتخاب تنوع:</span>
-          <div className="flex flex-wrap gap-2">
-            {variants.map((variant) => (
-              <button
-                key={variant.id}
-                type="button"
-                onClick={() => setSelectedVariant(variant)}
-                className={`min-h-10 px-4 py-2.5 rounded-xl text-xs sm:text-xs font-semibold transition-all border ${
-                  selectedVariant?.id === variant.id
-                    ? "border-blue-500 bg-blue-50/50 text-blue-700 ring-1 ring-blue-500 shadow-sm"
-                    : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
-                }`}
-              >
-                {variant.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+  async function handleShare() {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.title, url });
+        return;
+      } catch {
+        // در صورت انصراف کاربر، ادامه نده
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("لینک محصول کپی شد.");
+    } catch {
+      toast.error("امکان کپی لینک وجود نداشت.");
+    }
+  }
 
-      <div className="pt-1">
-        {activeStock > 0 ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-50 text-green-700 border border-green-100 rounded-lg text-[10px] font-bold">
-            <CheckCircle2 className="h-3 w-3" />
-            <span>موجود در انبار ({activeStock} عدد)</span>
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-50 text-red-700 border border-red-100 rounded-lg text-[10px] font-bold animate-pulse">
-            <AlertTriangle className="h-3 w-3" />
-            <span>ناموجود</span>
-          </span>
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
+      {/* ستون وسط (مشخصات، عنوان، تنوع‌ها و کارت‌های ویژگی) */}
+      <div className="md:col-span-7 space-y-6">
+        <div className="space-y-2 border-b border-zinc-100 pb-5">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-blue-600">
+            {brandName && (
+              <>
+                <span>{brandName}</span>
+                <ChevronLeft className="h-3.5 w-3.5 text-zinc-400" />
+              </>
+            )}
+            <Link
+              href={`/products?category=${categorySlug}`}
+              className="hover:underline"
+            >
+              {categoryName}
+            </Link>
+          </div>
+
+          <h1 className="text-lg sm:text-xl font-black text-zinc-900 leading-8 tracking-tight">
+            {product.title}
+          </h1>
+
+          {product.sku && (
+            <p
+              dir="ltr"
+              className="text-xs font-mono text-zinc-400 text-right"
+            >
+              SKU: {product.sku}
+            </p>
+          )}
+        </div>
+
+        {/* بخش انتخاب تنوع‌ها */}
+        {variants.length > 0 && (
+          <div className="space-y-3 pb-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-800">
+              <span>انتخاب تنوع:</span>
+              <span className="text-brand">{selectedVariant?.name}</span>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {variants.map((variant) => {
+                const isSelected = selectedVariant?.id === variant.id;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => setSelectedVariant(variant)}
+                    className={`min-h-10 px-4 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
+                      isSelected
+                        ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
+                        : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
+                    }`}
+                  >
+                    <span
+                      className={`h-3.5 w-3.5 rounded-full border flex items-center justify-center ${
+                        isSelected
+                          ? "border-brand bg-brand"
+                          : "border-zinc-300 bg-zinc-100"
+                      }`}
+                    >
+                      {isSelected && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                      )}
+                    </span>
+                    <span>{variant.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* کارت‌های ویژگی‌های محصول در ستون وسط */}
+        {specifications.length > 0 && (
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-extrabold text-zinc-800">
+                ویژگی‌های محصول
+              </h2>
+              <a
+                href="#product-specs"
+                className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-0.5"
+              >
+                <span>مشاهده همه ویژگی‌ها</span>
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {specifications.slice(0, 6).map((spec) => (
+                <div
+                  key={spec.id}
+                  className="rounded-2xl bg-zinc-50/90 border border-zinc-100 px-3.5 py-3 flex flex-col justify-between gap-1"
+                >
+                  <div className="flex items-center justify-between text-[11px] text-zinc-400 font-medium">
+                    <span className="truncate">{spec.name}</span>
+                    <ChevronLeft className="h-3 w-3 shrink-0 text-zinc-300" />
+                  </div>
+                  <span className="text-xs font-extrabold text-zinc-800 line-clamp-1">
+                    {spec.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </div>
 
-      <div className="bg-zinc-50 border border-zinc-100/60 p-4 rounded-2xl flex flex-col space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-zinc-400 font-semibold">قیمت کالا:</span>
-          {hasDiscount && (
-            <span className="bg-red-50 text-red-600 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border border-red-100 animate-pulse">
-              %{discountPercent} تخفیف ویژه
-            </span>
-          )}
-        </div>
+      {/* ستون چپ (باکس خرید) */}
+      <div className="md:col-span-5 space-y-3 lg:sticky lg:top-28">
+        <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-xs space-y-5">
+          {/* ردیف ۱: مشاوره رایگان انتخاب سایز و استایل */}
+          <a
+            href={`tel:${supportPhone}`}
+            className="group flex items-center justify-between pb-4 border-b border-zinc-100"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-brand-soft text-brand shrink-0">
+                <Headphones className="h-4.5 w-4.5" />
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-extrabold text-zinc-900 group-hover:text-brand transition block">
+                  مشاوره انتخاب سایز و استایل
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                  <span>تماس مستقیم:</span>
+                  <span dir="ltr" className="font-mono">
+                    {supportPhoneDisplay}
+                  </span>
+                </span>
+              </div>
+            </div>
+            <ChevronLeft className="h-4 w-4 text-zinc-400 group-hover:text-brand group-hover:-translate-x-0.5 transition" />
+          </a>
 
-        <div className="flex flex-col items-end justify-end select-none pt-1">
-          {hasDiscount && (
-            <span className="text-xs text-zinc-400 line-through pl-1.5 h-4 block font-medium">
-              {basePrice.toLocaleString("fa-IR")}
-            </span>
-          )}
-          <div className="flex items-center gap-1 mt-1">
-            <span className={`text-xl font-black tracking-tight ${hasDiscount ? "text-red-600" : "text-zinc-950"}`}>
-              {finalPrice.toLocaleString("fa-IR")}
-            </span>
-            <TomanIcon className={`h-4.5 w-4.5 ${hasDiscount ? "text-red-500" : "text-zinc-400"}`} />
+          {/* گارانتی سلامت فیزیکی */}
+          <div className="flex items-center gap-3 pb-4 border-b border-zinc-100 text-xs font-bold text-zinc-700">
+            <div className="p-2 rounded-xl bg-zinc-50 text-zinc-600 border border-zinc-100">
+              <ShieldCheck className="h-4 w-4" />
+            </div>
+            <span>گارانتی اصالت و سلامت فیزیکی کالا</span>
           </div>
-        </div>
-      </div>
 
-      <div className="pt-2">
-        <AddToCartButton
-          id={product.id}
-          title={selectedVariant ? `${product.title} (${selectedVariant.name})` : product.title}
-          price={finalPrice}
-          stock={activeStock}
-          variantId={selectedVariant?.id}
-          image={product.images?.[0]?.url}
-          slug={product.slug}
-        />
+          {/* روش‌های ارسال و وضعیت انبار */}
+          <div className="space-y-3 pb-4 border-b border-zinc-100">
+            <div className="flex items-center justify-between text-xs font-bold text-zinc-800">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-zinc-50 text-zinc-600 border border-zinc-100">
+                  <Truck className="h-4 w-4" />
+                </div>
+                <span>روش‌های ارسال این کالا</span>
+              </div>
+              <ChevronLeft className="h-4 w-4 text-zinc-400" />
+            </div>
+
+            <div className="pr-2 space-y-2.5 text-xs">
+              <div className="flex items-start gap-2.5">
+                <Zap className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-zinc-800 block">
+                    ارسال سریع
+                  </span>
+                  <span className="text-[11px] text-zinc-400">
+                    بسته‌بندی و تحویل در سریع‌ترین زمان
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <PackageCheck className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-zinc-800 block">
+                    وضعیت موجودی
+                  </span>
+                  <span className="text-[11px] text-zinc-400">
+                    {activeStock > 0
+                      ? `موجود در انبار (${activeStock.toLocaleString("fa-IR")} عدد آماده ارسال)`
+                      : "در حال حاضر ناموجود"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* بخش قیمت و تخفیف */}
+          <div className="space-y-1.5 pt-1">
+            {hasDiscount && (
+              <div className="flex items-center justify-end gap-2">
+                <span className="text-xs text-zinc-400 line-through font-medium">
+                  {basePrice.toLocaleString("fa-IR")}
+                </span>
+                <span className="bg-brand text-brand-foreground px-2 py-0.5 rounded-full text-[11px] font-extrabold">
+                  ٪{discountPercent.toLocaleString("fa-IR")}
+                </span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-1.5">
+              <span className="text-2xl font-black text-zinc-950 tracking-tight">
+                {finalPrice.toLocaleString("fa-IR")}
+              </span>
+              <TomanIcon className="h-5 w-5 text-zinc-800" />
+            </div>
+          </div>
+
+          {/* دکمه هوشمند افزودن به سبد / کم و زیاد کردن تعداد */}
+          <AddToCartButton
+            id={product.id}
+            title={
+              selectedVariant
+                ? `${product.title} (${selectedVariant.name})`
+                : product.title
+            }
+            price={finalPrice}
+            stock={activeStock}
+            variantId={selectedVariant?.id}
+            image={product.images?.[0]?.url}
+            slug={product.slug}
+          />
+        </div>
+
+        {/* دکمه‌های مورد علاقه و اشتراک‌گذاری زیر باکس خرید */}
+        <div className="grid grid-cols-2 divide-x divide-x-reverse divide-zinc-200 pt-1 text-xs font-bold text-zinc-500">
+          <button
+            type="button"
+            onClick={() => {
+              setLiked(!liked);
+              toast.success(
+                !liked ? "به لیست علاقه‌مندی اضافه شد." : "از علاقه‌مندی‌ها برداشته شد."
+              );
+            }}
+            className="flex items-center justify-center gap-2 py-2 hover:text-zinc-900 transition cursor-pointer"
+          >
+            <Heart
+              className={`h-4 w-4 ${
+                liked ? "fill-red-500 text-red-500" : "text-zinc-500"
+              }`}
+            />
+            <span>مورد علاقه</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="flex items-center justify-center gap-2 py-2 hover:text-zinc-900 transition cursor-pointer"
+          >
+            <Share2 className="h-4 w-4 text-zinc-500" />
+            <span>اشتراک‌گذاری</span>
+          </button>
+        </div>
       </div>
     </div>
   );
