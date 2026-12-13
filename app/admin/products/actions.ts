@@ -158,6 +158,28 @@ function resolvePriceAndStock(formData: FormData, parsedVariants: VariantInput[]
   return { finalPrice, finalStock };
 }
 
+function validateOffer(
+  finalPrice: number,
+  offerPrice: number | null,
+  offerStartsAt: Date | null,
+  offerEndsAt: Date | null
+): string | null {
+  if (offerPrice !== null) {
+    if (Number.isNaN(offerPrice) || offerPrice <= 0) {
+      return "قیمت تخفیف باید عددی بزرگ‌تر از صفر باشد.";
+    }
+    if (offerPrice >= finalPrice) {
+      return "قیمت تخفیف باید کمتر از قیمت اصلی محصول باشد.";
+    }
+  }
+
+  if (offerStartsAt && offerEndsAt && offerEndsAt <= offerStartsAt) {
+    return "تاریخ پایان تخفیف باید بعد از تاریخ شروع تخفیف باشد.";
+  }
+
+  return null;
+}
+
 function formatPrismaError(error: unknown): string {
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
     return "این اسلاگ یا کد محصول (SKU) قبلاً ثبت شده است.";
@@ -205,10 +227,17 @@ export async function createProduct(formData: FormData): Promise<ActionResult | 
         : null;
 
     const isActive = formData.get("isActive") === "on";
+    const featured = formData.get("featured") === "on";
 
     const variantsRaw = formData.get("variants") as string;
     const parsedVariants: VariantInput[] = variantsRaw ? JSON.parse(variantsRaw) : [];
     const { finalPrice, finalStock } = resolvePriceAndStock(formData, parsedVariants);
+
+    const offerError = validateOffer(finalPrice, offerPrice, offerStartsAt, offerEndsAt);
+    if (offerError) {
+      return { success: false, message: offerError };
+    }
+
     const cleanedSpecs = parseSpecifications(formData);
 
     const product = await prisma.product.create({
@@ -222,6 +251,7 @@ export async function createProduct(formData: FormData): Promise<ActionResult | 
         stock: finalStock,
         categoryId,
         isActive,
+        featured,
         offerPrice,
         offerStartsAt,
         offerEndsAt,
@@ -293,10 +323,17 @@ export async function updateProduct(
         : null;
 
     const isActive = formData.get("isActive") === "on";
+    const featured = formData.get("featured") === "on";
 
     const variantsRaw = formData.get("variants") as string;
     const parsedVariants: VariantInput[] = variantsRaw ? JSON.parse(variantsRaw) : [];
     const { finalPrice, finalStock } = resolvePriceAndStock(formData, parsedVariants);
+
+    const offerError = validateOffer(finalPrice, offerPrice, offerStartsAt, offerEndsAt);
+    if (offerError) {
+      return { success: false, message: offerError };
+    }
+
     const cleanedSpecs = parseSpecifications(formData);
 
     await prisma.$transaction(async (tx) => {
@@ -312,6 +349,7 @@ export async function updateProduct(
           price: finalPrice,
           stock: finalStock,
           isActive,
+          featured,
           offerPrice,
           offerStartsAt,
           offerEndsAt,

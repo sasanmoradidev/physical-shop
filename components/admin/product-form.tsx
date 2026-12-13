@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { createProduct, updateProduct } from "@/app/admin/products/actions";
 import { ImageManager } from "@/components/admin/image-manager";
 import { createBrandInline } from "@/app/admin/brands/actions";
@@ -13,6 +14,7 @@ import {
   ArrowUp,
   ArrowDown,
   Sparkles,
+  Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -38,6 +40,7 @@ type ProductWithImages = {
   categoryId: string;
   brandId?: string | null;
   isActive: boolean;
+  featured?: boolean;
   images: { id: string; url: string }[];
   variants?: {
     id?: string;
@@ -130,6 +133,56 @@ const PERSIAN_COLOR_HEX: Record<string, string> = {
   صورتی: "#ec4899",
 };
 
+const PERSIAN_COLOR_SKU_CODE: Record<string, string> = {
+  مشکی: "BLK",
+  سیاه: "BLK",
+  سفید: "WHT",
+  سرمه‌ای: "NVY",
+  سرمه: "NVY",
+  آبی: "BLU",
+  فیروزه‌ای: "TRQ",
+  قرمز: "RED",
+  زرشکی: "BRG",
+  عنابی: "MRN",
+  سبز: "GRN",
+  یشمی: "JAD",
+  زیتونی: "OLV",
+  طوسی: "GRY",
+  خاکستری: "GRY",
+  ذغالی: "CHR",
+  دودی: "SMK",
+  نوک‌مدادی: "GRF",
+  کرم: "CRM",
+  بژ: "BGE",
+  نخودی: "CHK",
+  استخوانی: "IVR",
+  قهوه‌ای: "BRN",
+  عسلی: "HNY",
+  شتری: "CML",
+  زرد: "YLW",
+  خردلی: "MST",
+  نارنجی: "ORG",
+  بنفش: "PRP",
+  یاسی: "LLC",
+  صورتی: "PNK",
+};
+
+function toEnglishDigits(str: string): string {
+  return str
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+
+function generateSlug(input: string): string {
+  return toEnglishDigits(input)
+    .trim()
+    .toLowerCase()
+    .replace(/[\u200c\s_]+/g, "-")
+    .replace(/[^a-z0-9\u0600-\u06FF-]+/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 function guessColorHex(colorName: string): string {
   const clean = colorName.trim();
   if (PERSIAN_COLOR_HEX[clean]) return PERSIAN_COLOR_HEX[clean];
@@ -139,9 +192,83 @@ function guessColorHex(colorName: string): string {
   return "#52525b";
 }
 
+function getColorSkuPart(colorName: string, fallbackIndex: number): string {
+  const clean = colorName.trim();
+  if (!clean) return "";
+  if (PERSIAN_COLOR_SKU_CODE[clean]) return PERSIAN_COLOR_SKU_CODE[clean];
+  for (const [key, code] of Object.entries(PERSIAN_COLOR_SKU_CODE)) {
+    if (clean.includes(key)) return code;
+  }
+  const ascii = toEnglishDigits(clean)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "")
+    .slice(0, 4);
+  return ascii || `C${fallbackIndex + 1}`;
+}
+
+function makeUniqueVariantSku(
+  baseSku: string,
+  size: string,
+  color: string,
+  index: number,
+  usedSkus: Set<string>
+): string {
+  const prefix = toEnglishDigits(baseSku)
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]+/g, "");
+  if (!prefix) return "";
+
+  const sizePart = toEnglishDigits(size)
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "");
+  const colorPart = getColorSkuPart(color, index);
+
+  const parts = [prefix, sizePart, colorPart].filter(Boolean);
+  let candidate = parts.length > 1 ? parts.join("-") : `${prefix}-V${index + 1}`;
+  let suffix = 2;
+  while (usedSkus.has(candidate)) {
+    candidate = `${parts.join("-")}-${suffix}`;
+    suffix++;
+  }
+  usedSkus.add(candidate);
+  return candidate;
+}
+
+function formatDateForInput(date: Date | string | null | undefined) {
+  if (!date) return "";
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "";
+  const tzOffset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - tzOffset).toISOString().slice(0, 16);
+}
+
 export default function ProductForm({ categories, brands, product }: Props) {
   const [isPending, startTransition] = useTransition();
   const isEditMode = !!product;
+
+  // فیلدهای کنترل‌شده برای اسلاگ خودکار، SKU خودکار و محاسبات لحظه‌ای
+  const [title, setTitle] = useState(product?.title || "");
+  const [slug, setSlug] = useState(product?.slug || "");
+  const [isSlugManual, setIsSlugManual] = useState(isEditMode);
+  const [productSku, setProductSku] = useState(product?.sku || "");
+
+  const [priceInput, setPriceInput] = useState(
+    product ? String(Number(product.price)) : ""
+  );
+  const [offerPriceInput, setOfferPriceInput] = useState(
+    product?.offerPrice ? String(Number(product.offerPrice)) : ""
+  );
+  const [stockInput, setStockInput] = useState(
+    product ? String(product.stock) : ""
+  );
+  const [offerStartsAt, setOfferStartsAt] = useState(
+    formatDateForInput(product?.offerStartsAt)
+  );
+  const [offerEndsAt, setOfferEndsAt] = useState(
+    formatDateForInput(product?.offerEndsAt)
+  );
 
   const [brandsList, setBrandsList] = useState(brands);
   const [selectedBrand, setSelectedBrand] = useState(product?.brandId || "");
@@ -162,7 +289,6 @@ export default function ProductForm({ categories, brands, product }: Props) {
     }))
   );
 
-  // ابزار ساخت خودکار ترکیب سایز × رنگ
   const [genSizes, setGenSizes] = useState("");
   const [genColors, setGenColors] = useState("");
   const [genStock, setGenStock] = useState("1");
@@ -171,9 +297,105 @@ export default function ProductForm({ categories, brands, product }: Props) {
     product?.specifications || []
   );
 
+  const [images, setImages] = useState<ImageItem[]>(
+    product
+      ? product.images.map((img) => ({ id: img.id, url: img.url }))
+      : []
+  );
+
+  // محاسبات لحظه‌ای موجودی، قیمت مؤثر و درصد تخفیف
+  const totalVariantStock = variants.reduce(
+    (sum, v) => sum + (Number(v.stock) || 0),
+    0
+  );
+
   const needsBasePrice =
     variants.length === 0 ||
     variants.some((v) => !v.price || Number(v.price) <= 0);
+
+  const effectiveBasePrice = (() => {
+    if (variants.length > 0 && !needsBasePrice) {
+      const prices = variants
+        .map((v) => Number(v.price))
+        .filter((p) => !Number.isNaN(p) && p > 0);
+      return prices.length > 0 ? Math.min(...prices) : 0;
+    }
+    const p = Number(priceInput);
+    return !Number.isNaN(p) && p > 0 ? p : 0;
+  })();
+
+  const offerPriceNum = offerPriceInput.trim() !== "" ? Number(offerPriceInput) : null;
+  const isOfferInvalid =
+    offerPriceNum !== null &&
+    (Number.isNaN(offerPriceNum) ||
+      offerPriceNum <= 0 ||
+      (effectiveBasePrice > 0 && offerPriceNum >= effectiveBasePrice));
+
+  const liveDiscountPercent =
+    offerPriceNum !== null &&
+    !isOfferInvalid &&
+    effectiveBasePrice > 0 &&
+    offerPriceNum < effectiveBasePrice
+      ? Math.round(((effectiveBasePrice - offerPriceNum) / effectiveBasePrice) * 100)
+      : 0;
+
+  const isOfferDateInvalid = Boolean(
+    offerStartsAt &&
+      offerEndsAt &&
+      new Date(offerEndsAt) <= new Date(offerStartsAt)
+  );
+
+  function handleTitleChange(newTitle: string) {
+    setTitle(newTitle);
+    if (!isSlugManual) {
+      setSlug(generateSlug(newTitle));
+    }
+  }
+
+  function handleAutoGenerateSlug() {
+    if (!title.trim()) {
+      toast.warning("ابتدا عنوان محصول را وارد کنید.");
+      return;
+    }
+    setSlug(generateSlug(title));
+    setIsSlugManual(false);
+  }
+
+  function handleAutoGenerateVariantSkus() {
+    if (!productSku.trim()) {
+      toast.warning("ابتدا کد اختصاصی (SKU) اصلی محصول را وارد کنید.");
+      return;
+    }
+    if (variants.length === 0) {
+      toast.info("هنوز تنوعی برای تولید SKU وجود ندارد.");
+      return;
+    }
+
+    const used = new Set(
+      variants.map((v) => (v.sku || "").trim().toUpperCase()).filter(Boolean)
+    );
+    let filledCount = 0;
+
+    const updated = variants.map((v, idx) => {
+      if (v.sku && v.sku.trim() !== "") return v;
+      const autoSku = makeUniqueVariantSku(
+        productSku,
+        v.size,
+        v.color,
+        idx,
+        used
+      );
+      if (autoSku) filledCount++;
+      return { ...v, sku: autoSku };
+    });
+
+    setVariants(updated);
+    if (filledCount > 0) {
+      toast.success(`کد SKU برای ${filledCount.toLocaleString("fa-IR")} تنوع ساخته شد.`);
+    } else {
+      toast.info("همه تنوع‌ها از قبل کد SKU دارند.");
+    }
+  }
 
   function handleGenerateCombinations() {
     const sizes = genSizes
@@ -194,8 +416,12 @@ export default function ProductForm({ categories, brands, product }: Props) {
     const existingKeys = new Set(
       variants.map((v) => `${v.size.trim()}__${v.color.trim()}`)
     );
+    const usedSkus = new Set(
+      variants.map((v) => (v.sku || "").trim().toUpperCase()).filter(Boolean)
+    );
 
     const created: VariantItem[] = [];
+    const startIdx = variants.length;
 
     if (sizes.length > 0 && colors.length > 0) {
       for (const size of sizes) {
@@ -209,7 +435,13 @@ export default function ProductForm({ categories, brands, product }: Props) {
             size,
             color,
             colorCode: guessColorHex(color),
-            sku: "",
+            sku: makeUniqueVariantSku(
+              productSku,
+              size,
+              color,
+              startIdx + created.length,
+              usedSkus
+            ),
             price: "",
             stock: defaultStockNum,
           });
@@ -226,7 +458,13 @@ export default function ProductForm({ categories, brands, product }: Props) {
           size,
           color: "",
           colorCode: "#111111",
-          sku: "",
+          sku: makeUniqueVariantSku(
+            productSku,
+            size,
+            "",
+            startIdx + created.length,
+            usedSkus
+          ),
           price: "",
           stock: defaultStockNum,
         });
@@ -242,7 +480,13 @@ export default function ProductForm({ categories, brands, product }: Props) {
           size: "",
           color,
           colorCode: guessColorHex(color),
-          sku: "",
+          sku: makeUniqueVariantSku(
+            productSku,
+            "",
+            color,
+            startIdx + created.length,
+            usedSkus
+          ),
           price: "",
           stock: defaultStockNum,
         });
@@ -324,22 +568,18 @@ export default function ProductForm({ categories, brands, product }: Props) {
     }
   }
 
-  const [images, setImages] = useState<ImageItem[]>(
-    product
-      ? product.images.map((img) => ({ id: img.id, url: img.url }))
-      : []
-  );
-
-  function formatDateForInput(date: Date | string | null | undefined) {
-    if (!date) return "";
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return "";
-    const tzOffset = d.getTimezoneOffset() * 60000;
-    return new Date(d.getTime() - tzOffset).toISOString().slice(0, 16);
-  }
-
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isOfferInvalid) {
+      toast.error("قیمت تخفیف باید کمتر از قیمت اصلی محصول و بزرگ‌تر از صفر باشد.");
+      return;
+    }
+
+    if (isOfferDateInvalid) {
+      toast.error("تاریخ پایان تخفیف باید بعد از تاریخ شروع تخفیف باشد.");
+      return;
+    }
 
     for (const v of variants) {
       if (!v.size.trim() && !v.color.trim() && !v.name.trim()) {
@@ -394,7 +634,7 @@ export default function ProductForm({ categories, brands, product }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-2xl shadow border p-8 space-y-8 animate-fade-in"
+      className="bg-white rounded-2xl shadow border p-6 sm:p-8 space-y-8 animate-fade-in"
     >
       <section>
         <h2 className="text-lg font-semibold mb-4 text-gray-800">اطلاعات محصول</h2>
@@ -404,28 +644,46 @@ export default function ProductForm({ categories, brands, product }: Props) {
             <input
               name="title"
               required
-              defaultValue={product?.title}
+              value={title}
+              onChange={(e) => handleTitleChange(e.target.value)}
               placeholder="عنوان محصول"
               className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">اسلاگ (Slug)</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs text-gray-500">اسلاگ (Slug)</label>
+              <button
+                type="button"
+                onClick={handleAutoGenerateSlug}
+                className="text-[10px] font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Wand2 className="h-3 w-3" />
+                <span>ساخت خودکار</span>
+              </button>
+            </div>
             <input
               name="slug"
               required
-              defaultValue={product?.slug}
+              dir="ltr"
+              value={slug}
+              onChange={(e) => {
+                setSlug(e.target.value);
+                setIsSlugManual(true);
+              }}
               placeholder="cotton-tshirt"
-              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
             />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">کد اختصاصی (SKU)</label>
             <input
               name="sku"
-              defaultValue={product?.sku || ""}
-              placeholder="مثال: PRD-1001"
-              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              dir="ltr"
+              value={productSku}
+              onChange={(e) => setProductSku(e.target.value)}
+              placeholder="مثال: TS-1001"
+              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
             />
           </div>
         </div>
@@ -449,58 +707,97 @@ export default function ProductForm({ categories, brands, product }: Props) {
             <label className="block text-xs text-gray-500 mb-1">
               قیمت پایه (تومان)
               {variants.length > 0 && !needsBasePrice && (
-                <span className="text-[9px] text-blue-500 mr-2">(از کمترین قیمت تنوع‌ها)</span>
+                <span className="text-[9px] text-blue-500 mr-2">
+                  (از کمترین قیمت تنوع‌ها:{" "}
+                  {effectiveBasePrice.toLocaleString("fa-IR")} تومان)
+                </span>
               )}
             </label>
             <input
               type="number"
               name="price"
+              min={1}
               required={needsBasePrice}
-              defaultValue={product ? Number(product.price) : ""}
+              value={priceInput}
+              onChange={(e) => setPriceInput(e.target.value)}
               placeholder="قیمت پایه محصول"
               className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             />
           </div>
+
           <div>
-            <label className="block text-xs text-gray-500 mb-1">قیمت تخفیف</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs text-gray-500">قیمت تخفیف</label>
+              {liveDiscountPercent > 0 && (
+                <span className="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  {liveDiscountPercent.toLocaleString("fa-IR")}٪ تخفیف
+                </span>
+              )}
+              {isOfferInvalid && (
+                <span className="text-[10px] font-bold text-red-600">
+                  باید کمتر از قیمت اصلی باشد
+                </span>
+              )}
+            </div>
             <input
               type="number"
               name="offerPrice"
-              defaultValue={product?.offerPrice ? Number(product.offerPrice) : ""}
+              min={1}
+              value={offerPriceInput}
+              onChange={(e) => setOfferPriceInput(e.target.value)}
               placeholder="قیمت تخفیف خورده"
-              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={`w-full border rounded-xl p-3 focus:outline-none focus:ring-2 transition ${
+                isOfferInvalid
+                  ? "border-red-400 focus:ring-red-500/30 bg-red-50/20"
+                  : "focus:ring-blue-500"
+              }`}
             />
           </div>
+
           <div>
-            <label className="block text-xs text-gray-500 mb-1">
-              موجودی انبار
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs text-gray-500">موجودی انبار</label>
               {variants.length > 0 && (
-                <span className="text-[9px] text-blue-500 mr-2">(مجموع تنوع‌ها)</span>
+                <span className="text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-100 px-2 py-0.5 rounded-full">
+                  مجموع تنوع‌ها: {totalVariantStock.toLocaleString("fa-IR")} عدد
+                </span>
               )}
-            </label>
+            </div>
             <input
               type="number"
               name="stock"
+              min={0}
               required={variants.length === 0}
               disabled={variants.length > 0}
-              defaultValue={product?.stock}
+              value={variants.length > 0 ? String(totalVariantStock) : stockInput}
+              onChange={(e) => setStockInput(e.target.value)}
               placeholder="تعداد موجودی"
-              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-zinc-100 disabled:text-zinc-400 disabled:cursor-not-allowed transition"
+              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-zinc-100 disabled:text-zinc-500 disabled:font-bold disabled:cursor-not-allowed transition"
             />
           </div>
         </div>
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold mb-4 text-gray-800">زمان تخفیف</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-gray-800">زمان تخفیف</h2>
+          {isOfferDateInvalid && (
+            <span className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-3 py-1 rounded-xl">
+              تاریخ پایان تخفیف باید بعد از تاریخ شروع باشد!
+            </span>
+          )}
+        </div>
         <div className="grid md:grid-cols-2 gap-5">
           <div>
             <label className="block text-xs text-gray-500 mb-1">شروع تخفیف</label>
             <input
               type="datetime-local"
               name="offerStartsAt"
-              defaultValue={formatDateForInput(product?.offerStartsAt)}
-              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={offerStartsAt}
+              onChange={(e) => setOfferStartsAt(e.target.value)}
+              className={`w-full border rounded-xl p-3 focus:outline-none focus:ring-2 ${
+                isOfferDateInvalid ? "border-red-400 focus:ring-red-500/30" : "focus:ring-blue-500"
+              }`}
             />
           </div>
           <div>
@@ -508,8 +805,11 @@ export default function ProductForm({ categories, brands, product }: Props) {
             <input
               type="datetime-local"
               name="offerEndsAt"
-              defaultValue={formatDateForInput(product?.offerEndsAt)}
-              className="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={offerEndsAt}
+              onChange={(e) => setOfferEndsAt(e.target.value)}
+              className={`w-full border rounded-xl p-3 focus:outline-none focus:ring-2 ${
+                isOfferDateInvalid ? "border-red-400 focus:ring-red-500/30" : "focus:ring-blue-500"
+              }`}
             />
           </div>
         </div>
@@ -611,35 +911,47 @@ export default function ProductForm({ categories, brands, product }: Props) {
               در صفحه محصول ابتدا سایز انتخاب می‌شود و سپس رنگ‌های همان سایز نمایش داده می‌شوند.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              setVariants([
-                ...variants,
-                {
-                  id: crypto.randomUUID(),
-                  name: "",
-                  size: "",
-                  color: "",
-                  colorCode: "#111111",
-                  sku: "",
-                  price: "",
-                  stock: 0,
-                },
-              ])
-            }
-            className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
-          >
-            <Plus className="h-4 w-4" />
-            <span>افزودن ردیف دستی</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {variants.length > 0 && (
+              <button
+                type="button"
+                onClick={handleAutoGenerateVariantSkus}
+                className="bg-zinc-100 text-zinc-700 hover:bg-zinc-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Wand2 className="h-3.5 w-3.5" />
+                <span>تولید SKU خودکار</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                setVariants([
+                  ...variants,
+                  {
+                    id: crypto.randomUUID(),
+                    name: "",
+                    size: "",
+                    color: "",
+                    colorCode: "#111111",
+                    sku: "",
+                    price: "",
+                    stock: 0,
+                  },
+                ])
+              }
+              className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>افزودن ردیف دستی</span>
+            </button>
+          </div>
         </div>
 
-        {/* ابزار ساخت خودکار ترکیب‌ها (مثل ووکامرس) */}
+        {/* ابزار ساخت خودکار ترکیب‌ها */}
         <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-blue-700">
             <Sparkles className="h-4 w-4" />
-            <span>ساخت خودکار ترکیب سایز و رنگ</span>
+            <span>ساخت خودکار ترکیب سایز و رنگ (همراه با SKU خودکار در صورت ثبت SKU اصلی)</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -789,18 +1101,19 @@ export default function ProductForm({ categories, brands, product }: Props) {
                     </>
                   )}
 
-                  <div className="w-full lg:w-28">
+                  <div className="w-full lg:w-32">
                     <label className="block text-[10px] font-bold text-zinc-500 mb-1">
                       کد (SKU)
                     </label>
                     <input
+                      dir="ltr"
                       value={variant.sku || ""}
                       onChange={(e) => {
                         const next = [...variants];
                         next[index] = { ...next[index], sku: e.target.value };
                         setVariants(next);
                       }}
-                      className="w-full border rounded-xl p-2.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                      className="w-full border rounded-xl p-2.5 text-xs font-mono bg-white focus:ring-2 focus:ring-blue-500 outline-none"
                     />
                   </div>
 
@@ -1031,24 +1344,50 @@ export default function ProductForm({ categories, brands, product }: Props) {
         </div>
       </section>
 
-      <section className="flex items-center gap-3">
-        <input
-          type="checkbox"
-          name="isActive"
-          id="isActive"
-          defaultChecked={product ? product.isActive : true}
-          className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-        />
-        <label htmlFor="isActive" className="text-gray-700 select-none cursor-pointer">
-          محصول فعال و آماده نمایش در سایت باشد
+      {/* تنظیمات انتشار و محصول ویژه */}
+      <section className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 pt-2">
+        <label
+          htmlFor="isActive"
+          className="flex items-center gap-3 text-gray-700 select-none cursor-pointer text-sm font-medium"
+        >
+          <input
+            type="checkbox"
+            name="isActive"
+            id="isActive"
+            defaultChecked={product ? product.isActive : true}
+            className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>محصول فعال و آماده نمایش در سایت باشد</span>
+        </label>
+
+        <label
+          htmlFor="featured"
+          className="flex items-center gap-3 text-gray-700 select-none cursor-pointer text-sm font-medium"
+        >
+          <input
+            type="checkbox"
+            name="featured"
+            id="featured"
+            defaultChecked={product ? Boolean(product.featured) : false}
+            className="h-5 w-5 rounded border-gray-300 text-amber-500 focus:ring-amber-500"
+          />
+          <span>نمایش به عنوان محصول ویژه</span>
         </label>
       </section>
 
-      <div className="flex justify-end border-t pt-6">
+      {/* دکمه‌های انصراف و ثبت */}
+      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 border-t pt-6">
+        <Link
+          href="/admin/products"
+          className="px-6 py-3 rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-50 text-sm font-semibold text-center transition"
+        >
+          انصراف
+        </Link>
+
         <button
           type="submit"
-          disabled={isPending}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl disabled:bg-gray-400 disabled:cursor-not-allowed transition"
+          disabled={isPending || isOfferInvalid || isOfferDateInvalid}
+          className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-8 py-3 rounded-xl disabled:bg-gray-400 disabled:cursor-not-allowed transition cursor-pointer"
         >
           {isPending
             ? isEditMode
