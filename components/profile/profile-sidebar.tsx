@@ -3,9 +3,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User, MapPin, ClipboardList, LogOut } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { User, MapPin, ClipboardList, Heart, LogOut } from "lucide-react";
 
 export function ProfileSidebar() {
   const pathname = usePathname();
@@ -33,6 +33,11 @@ export function ProfileSidebar() {
       title: "سفارش‌های من",
       href: "/profile/orders",
       icon: ClipboardList,
+    },
+    {
+      title: "علاقه‌مندی‌ها",
+      href: "/profile/wishlist",
+      icon: Heart,
     },
   ];
 

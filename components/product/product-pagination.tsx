@@ -5,12 +5,8 @@ import { Button } from "@/components/ui/button";
 type Props = {
   currentPage: number;
   totalPages: number;
-  baseUrl: string; // آدرس مقصد برای لینک‌ها (مثال: "/products" یا "/admin/products")
-  searchParams: {
-    q?: string;
-    category?: string;
-    sort?: string;
-  };
+  baseUrl: string;
+  searchParams: Record<string, string | undefined>;
 };
 
 export function ProductPagination({
@@ -21,16 +17,13 @@ export function ProductPagination({
 }: Props) {
   if (totalPages <= 1) return null;
 
-  const { q = "", category = "", sort = "newest" } = searchParams;
-
-  // ایجاد آدرس پویا بر اساس پارامترهای فعلی
   const getPageLink = (pageNumber: number) => {
     const params = new URLSearchParams();
     params.set("page", String(pageNumber));
-    if (q) params.set("q", q);
-    if (category) params.set("category", category);
-    if (sort) params.set("sort", sort);
-
+    for (const [key, value] of Object.entries(searchParams)) {
+      if (key === "page" || !value) continue;
+      params.set(key, value);
+    }
     return `${baseUrl}?${params.toString()}`;
   };
 
@@ -38,7 +31,6 @@ export function ProductPagination({
 
   return (
     <div className="flex items-center justify-center gap-2 mt-10">
-      {/* دکمه صفحه قبل */}
       <Button
         variant="outline"
         size="icon"
@@ -55,7 +47,6 @@ export function ProductPagination({
         )}
       </Button>
 
-      {/* شماره صفحات */}
       {pages.map((pageNumber) => {
         const isActive = pageNumber === currentPage;
         return (
@@ -71,15 +62,16 @@ export function ProductPagination({
             }`}
           >
             {!isActive ? (
-              <Link href={getPageLink(pageNumber)}>{pageNumber}</Link>
+              <Link href={getPageLink(pageNumber)}>
+                {pageNumber.toLocaleString("fa-IR")}
+              </Link>
             ) : (
-              <span>{pageNumber}</span>
+              <span>{pageNumber.toLocaleString("fa-IR")}</span>
             )}
           </Button>
         );
       })}
 
-      {/* دکمه صفحه بعد */}
       <Button
         variant="outline"
         size="icon"

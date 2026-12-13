@@ -11,12 +11,23 @@ import { ProductPurchase } from "@/components/product/product-purchase";
 import { getFinalPrice } from "@/lib/product-price";
 import { getSiteConfig } from "@/lib/site-config";
 
+import { getCurrentUser } from "@/lib/current-user";
+
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
+function decodeSlug(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [{ slug }, siteConfig] = await Promise.all([params, getSiteConfig()]);
+  const [{ slug: rawSlug }, siteConfig] = await Promise.all([params, getSiteConfig()]);
+  const slug = decodeSlug(rawSlug);
 
   const product = await prisma.product.findFirst({
     where: { slug, isActive: true },
@@ -57,7 +68,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const [{ slug }, siteConfig] = await Promise.all([params, getSiteConfig()]);
+  const [{ slug: rawSlug }, siteConfig] = await Promise.all([params, getSiteConfig()]);
+  const slug = decodeSlug(rawSlug);
 
   const product = await prisma.product.findFirst({
     where: { slug, isActive: true },
@@ -71,6 +83,19 @@ export default async function ProductPage({ params }: Props) {
   });
 
   if (!product) notFound();
+
+  const currentUser = await getCurrentUser();
+  const wishlistEntry = currentUser
+    ? await prisma.wishlistItem.findUnique({
+      where: {
+        userId_productId: {
+          userId: currentUser.id,
+          productId: product.id,
+        },
+      },
+      select: { id: true },
+    })
+    : null;
 
   const safeProduct = serializeProduct(product);
 
@@ -216,6 +241,7 @@ export default async function ProductPage({ params }: Props) {
               brandName={product.brand?.name}
               supportPhone={siteConfig.phone}
               supportPhoneDisplay={siteConfig.phoneDisplay}
+              initialLiked={Boolean(wishlistEntry)}
             />
           </div>
         </div>

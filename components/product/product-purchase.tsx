@@ -59,6 +59,7 @@ type Props = {
   brandName?: string | null;
   supportPhone?: string;
   supportPhoneDisplay?: string;
+  initialLiked?: boolean;
 };
 
 export function ProductPurchase({
@@ -68,7 +69,9 @@ export function ProductPurchase({
   brandName,
   supportPhone = "02188888888",
   supportPhoneDisplay = "۰۲۱-۸۸۸۸۸۸۸۸",
+  initialLiked = false,
 }: Props) {
+
   const variants = product.variants ?? [];
   const specifications = product.specifications ?? [];
 
@@ -76,19 +79,64 @@ export function ProductPurchase({
   const [selectedVariant, setSelectedVariant] = useState<VariantItem | null>(
     () => variants.find((v) => v.stock > 0) ?? variants[0] ?? null
   );
-  const [liked, setLiked] = useState(false);
+
+  const [liked, setLiked] = useState(initialLiked);
+  const [wishlistPending, setWishlistPending] = useState(false);
+
+  async function handleToggleWishlist() {
+    if (wishlistPending) return;
+    setWishlistPending(true);
+    try {
+      const res = await fetch("/api/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id }),
+      });
+
+      if (res.status === 401) {
+        toast.info("برای افزودن به علاقه‌مندی‌ها ابتدا وارد حساب کاربری شوید.", {
+          action: {
+            label: "ورود به حساب",
+            onClick: () => {
+              window.location.assign(
+                `/login?callbackUrl=${encodeURIComponent(`/products/${product.slug}`)}`
+              );
+            },
+          },
+        });
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "خطا در به‌روزرسانی علاقه‌مندی‌ها.");
+        return;
+      }
+
+      setLiked(Boolean(data.liked));
+      toast.success(
+        data.liked
+          ? "به لیست علاقه‌مندی‌های شما اضافه شد."
+          : "از لیست علاقه‌مندی‌ها حذف شد."
+      );
+    } catch {
+      toast.error("خطایی در ارتباط با سرور رخ داد.");
+    } finally {
+      setWishlistPending(false);
+    }
+  }
 
   const hasSizes = variants.some((v) => Boolean(v.size?.trim()));
   const hasColors = variants.some((v) => Boolean(v.color?.trim()));
 
   const uniqueSizes = hasSizes
     ? Array.from(
-        new Set(
-          variants
-            .map((v) => v.size?.trim())
-            .filter((s): s is string => Boolean(s))
-        )
+      new Set(
+        variants
+          .map((v) => v.size?.trim())
+          .filter((s): s is string => Boolean(s))
       )
+    )
     : [];
 
   const selectedSize = selectedVariant?.size?.trim() || "";
@@ -98,8 +146,8 @@ export function ProductPurchase({
   const colorsForSelectedSize =
     hasSizes && hasColors
       ? variants.filter(
-          (v) => v.size?.trim() === selectedSize && Boolean(v.color?.trim())
-        )
+        (v) => v.size?.trim() === selectedSize && Boolean(v.color?.trim())
+      )
       : [];
 
   function handleSelectSize(size: string) {
@@ -216,15 +264,13 @@ export function ProductPurchase({
                           key={size}
                           type="button"
                           onClick={() => handleSelectSize(size)}
-                          className={`min-h-10 min-w-12 px-4 py-2 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${
-                            isSelected
-                              ? "border-brand bg-brand-soft/70 text-brand ring-1 ring-brand shadow-2xs"
-                              : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
-                          } ${
-                            !sizeHasStock
+                          className={`min-h-10 min-w-12 px-4 py-2 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${isSelected
+                            ? "border-brand bg-brand-soft/70 text-brand ring-1 ring-brand shadow-2xs"
+                            : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
+                            } ${!sizeHasStock
                               ? "opacity-45 border-dashed line-through"
                               : ""
-                          }`}
+                            }`}
                         >
                           {size}
                         </button>
@@ -255,15 +301,13 @@ export function ProductPurchase({
                             key={variant.id}
                             type="button"
                             onClick={() => setSelectedVariant(variant)}
-                            className={`min-h-10 px-3.5 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
-                              isSelected
-                                ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
-                                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
-                            } ${
-                              isOutOfStock
+                            className={`min-h-10 px-3.5 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${isSelected
+                              ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
+                              : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                              } ${isOutOfStock
                                 ? "opacity-45 border-dashed"
                                 : ""
-                            }`}
+                              }`}
                           >
                             <span
                               className="h-4 w-4 rounded-full border border-zinc-300 shrink-0 shadow-inner"
@@ -299,11 +343,10 @@ export function ProductPurchase({
                         key={variant.id}
                         type="button"
                         onClick={() => setSelectedVariant(variant)}
-                        className={`min-h-10 min-w-12 px-4 py-2 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${
-                          isSelected
-                            ? "border-brand bg-brand-soft/70 text-brand ring-1 ring-brand shadow-2xs"
-                            : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
-                        } ${isOutOfStock ? "opacity-45 border-dashed line-through" : ""}`}
+                        className={`min-h-10 min-w-12 px-4 py-2 rounded-xl text-xs font-extrabold transition-all border cursor-pointer ${isSelected
+                          ? "border-brand bg-brand-soft/70 text-brand ring-1 ring-brand shadow-2xs"
+                          : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
+                          } ${isOutOfStock ? "opacity-45 border-dashed line-through" : ""}`}
                       >
                         {variant.size || variant.name}
                       </button>
@@ -329,11 +372,10 @@ export function ProductPurchase({
                         key={variant.id}
                         type="button"
                         onClick={() => setSelectedVariant(variant)}
-                        className={`min-h-10 px-3.5 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
-                          isSelected
-                            ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
-                            : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
-                        } ${isOutOfStock ? "opacity-45 border-dashed" : ""}`}
+                        className={`min-h-10 px-3.5 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${isSelected
+                          ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
+                          : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
+                          } ${isOutOfStock ? "opacity-45 border-dashed" : ""}`}
                       >
                         <span
                           className="h-4 w-4 rounded-full border border-zinc-300 shrink-0 shadow-inner"
@@ -367,11 +409,10 @@ export function ProductPurchase({
                         key={variant.id}
                         type="button"
                         onClick={() => setSelectedVariant(variant)}
-                        className={`min-h-10 px-4 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${
-                          isSelected
-                            ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
-                            : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
-                        } ${isOutOfStock ? "opacity-45 border-dashed line-through" : ""}`}
+                        className={`min-h-10 px-4 py-2 rounded-full text-xs font-bold transition-all border inline-flex items-center gap-2 cursor-pointer ${isSelected
+                          ? "border-brand bg-brand-soft/60 text-brand ring-1 ring-brand shadow-2xs"
+                          : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
+                          } ${isOutOfStock ? "opacity-45 border-dashed line-through" : ""}`}
                       >
                         <span>{variant.name}</span>
                       </button>
@@ -536,22 +577,15 @@ export function ProductPurchase({
         <div className="grid grid-cols-2 divide-x divide-x-reverse divide-zinc-200 pt-1 text-xs font-bold text-zinc-500">
           <button
             type="button"
-            onClick={() => {
-              setLiked(!liked);
-              toast.success(
-                !liked
-                  ? "به لیست علاقه‌مندی اضافه شد."
-                  : "از علاقه‌مندی‌ها برداشته شد."
-              );
-            }}
-            className="flex items-center justify-center gap-2 py-2 hover:text-zinc-900 transition cursor-pointer"
+            disabled={wishlistPending}
+            onClick={handleToggleWishlist}
+            className="flex items-center justify-center gap-2 py-2 hover:text-zinc-900 transition cursor-pointer disabled:opacity-50"
           >
             <Heart
-              className={`h-4 w-4 ${
-                liked ? "fill-red-500 text-red-500" : "text-zinc-500"
-              }`}
+              className={`h-4 w-4 transition ${liked ? "fill-red-500 text-red-500" : "text-zinc-500"
+                }`}
             />
-            <span>مورد علاقه</span>
+            <span>{liked ? "در علاقه‌مندی‌ها" : "مورد علاقه"}</span>
           </button>
 
           <button

@@ -20,6 +20,8 @@ model User {
   addresses Address[]
   orders    Order[]
 
+  wishlistItems WishlistItem[]
+
   // 👇 ایندکس برای جستجوی سریع در پنل ادمین بر اساس نقش
   @@index([role])
 }
@@ -124,6 +126,8 @@ model Product {
   orderItems    OrderItem[]
   category      Category         @relation(fields: [categoryId], references: [id])
   images        ProductImage[]
+
+  wishlistItems WishlistItem[]
 
   // 👇 ایندکس‌های ترکیبی برای سرعت بخشیدن به فیلترها و مرتب‌سازی در فروشگاه
   @@index([categoryId])
@@ -233,6 +237,20 @@ model OrderItem {
   price     Decimal         @db.Decimal(12, 2)
   order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product   Product         @relation(fields: [productId], references: [id])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([productId])
 }
 
 enum Role {

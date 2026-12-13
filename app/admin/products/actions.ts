@@ -36,6 +36,18 @@ type ActionResult = {
   message?: string;
 };
 
+function normalizeSlug(raw: string): string {
+  return raw
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .trim()
+    .toLowerCase()
+    .replace(/[\u200c\s_/]+/g, "-")
+    .replace(/[^a-z0-9\u0600-\u06FF-]+/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 function normalizeVariant(v: VariantInput) {
   const size =
     v.size && String(v.size).trim() !== "" ? String(v.size).trim() : null;
@@ -193,9 +205,17 @@ function formatPrismaError(error: unknown): string {
 export async function createProduct(formData: FormData): Promise<ActionResult | void> {
   await requirePermission("MANAGE_PRODUCTS");
 
+
+
   try {
     const title = String(formData.get("title") || "").trim();
-    const slug = String(formData.get("slug") || "").trim();
+
+    // const slug = String(formData.get("slug") || "").trim();
+    const slug = normalizeSlug(String(formData.get("slug") || ""));
+    if (!slug) {
+      return { success: false, message: "اسلاگ محصول نامعتبر است." };
+    }
+
     const description = String(formData.get("description") || "").trim();
 
     const skuRaw = formData.get("sku") as string;
@@ -260,10 +280,10 @@ export async function createProduct(formData: FormData): Promise<ActionResult | 
         },
         ...(cleanedSpecs.length > 0
           ? {
-              specifications: {
-                create: cleanedSpecs,
-              },
-            }
+            specifications: {
+              create: cleanedSpecs,
+            },
+          }
           : {}),
       },
     });
@@ -291,7 +311,13 @@ export async function updateProduct(
 
   try {
     const title = String(formData.get("title") || "").trim();
-    slug = String(formData.get("slug") || "").trim();
+
+    // slug = String(formData.get("slug") || "").trim();
+    slug = normalizeSlug(String(formData.get("slug") || ""));
+    if (!slug) {
+      return { success: false, message: "اسلاگ محصول نامعتبر است." };
+    }
+
     const description = String(formData.get("description") || "").trim();
 
     const skuRaw = formData.get("sku") as string;
@@ -419,7 +445,7 @@ export async function updateProduct(
 
   revalidatePath("/");
   revalidatePath("/products");
-  revalidatePath(`/products/${slug}`);
+  revalidatePath("/products/[slug]", "page");
   redirect("/admin/products");
 }
 
